@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clubs & Societies | 华爱融合学院高中部学生会</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* 🌟 核心修复：强制 Grid 横向平铺多列布局 */
+    .clubs-section { margin-bottom: 3.5rem; }
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.8rem;
+      border-bottom: 2px solid rgba(0,0,0,0.06);
+      padding-bottom: 0.8rem;
+    }
+    .section-title { font-size: 1.6rem; font-weight: 800; color: #0F172A; margin: 0; }
+    .section-badge {
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    /* 横向 Grid 多列自动并排 */
+    .club-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+      gap: 1.8rem !important;
+      width: 100% !important;
+    }
+
+    /* 3D 翻盖卡片结构 (完全保留 Flip 功能) */
+    .flip-card {
+      background-color: transparent !important;
+      height: 310px !important;
+      perspective: 1000px !important;
+      cursor: pointer;
+      width: 100% !important;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    }
+
+    .flip-card:hover .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 22px !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid rgba(255, 255, 255, 0.8) !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 0 !important;
+    }
+
+    .flip-card-front-content {
+      padding: 1.5rem 1rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+
+    .club-logo-box {
+      width: 90px;
+      height: 90px;
+      margin: 0.5rem auto 1rem;
+      border-radius: 50%;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      border: 2px solid #E2E8F0;
+    }
+
+    .club-title-front {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.35;
+      padding: 0 0.5rem;
+    }
+
+    .badge-bottom {
+      width: 100%;
+      padding: 0.65rem 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-top: auto;
+      text-align: center;
+    }
+    .badge-red { background: #6B111A; }
+    .badge-green { background: #10B981; }
+    .badge-purple { background: #1E1B4B; }
+    .badge-blue { background: #2563EB; }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+      padding: 1.5rem !important;
+      text-align: left;
+    }
+
+    .back-label { font-size: 0.75rem; color: #94A3B8; font-weight: 700; margin-bottom: 0.1rem; }
+    .back-value { font-size: 0.92rem; color: #2563EB; font-weight: 800; margin-bottom: 0.8rem; }
+    
+    .btn-detail {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: none;
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: auto;
+      transition: background 0.2s;
+    }
+    .btn-detail:hover { background: #6B111A; }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-line"></div>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
+      </div>
+    </a>
+
+    <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
+      <div class="island-dot"></div>
+      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
+      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+    </div>
+
+   <ul class="nav-links">
+  <li><a href="/"><span data-zh>首页</span><span data-en>Home</span></a></li>
+  <li><a href="/student-council.html" class="active"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
+  <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
+  <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>🔥 Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
+  <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
+  <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+</ul>
+
+    <div class="nav-controls">
+      <button id="btnZH" class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+      <button id="btnEN" class="lang-btn" onclick="switchLanguage('en')">EN</button>
+    </div>
+  </nav>
+
+  <!-- Header Title -->
+  <header class="hero-section" style="padding: 3.5rem 2rem 1.5rem; text-align: center; background: transparent;">
+    <div class="hero-badge" style="background: rgba(107,17,26,0.85); color:#fff; padding:0.35rem 1rem; border-radius:20px;">CAMPUS LIFE & CLUBS</div>
+    <h1 style="font-size: 2.8rem; font-weight: 800; color: #0F172A; margin-top: 0.5rem;" data-zh>HPA高中社团与学生组织</h1>
+    <h1 style="font-size: 2.8rem; font-weight: 800; color: #0F172A; margin-top: 0.5rem;" data-en>Clubs & Campus Societies</h1>
+  </header>
+
+  <main class="container" style="max-width: 1200px; padding-bottom: 5rem;">
+
+    <!-- 1. 特色志愿者与公益组织 -->
+    <section class="clubs-section">
+      <div class="section-title-group">
+        <h2 class="section-title"><span data-zh>志愿者协会与公益组织</span><span data-en>Volunteer Association</span></h2>
+        <span class="section-badge" style="background: #FEE2E2; color: #991B1B;">UN Volunteer Affiliated</span>
+      </div>
+
+      <div class="club-grid">
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=volunteer'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🤝</div>
+                <div class="club-title-front">HPA高中部志愿者协会</div>
+                <div class="badge-bottom badge-red">VOLUNTEER ASSOCIATION</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color: #6B111A;">Social Service</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Campus & Community</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.学术社团 (横向平铺多列) -->
+    <section class="clubs-section">
+      <div class="section-title-group">
+        <h2 class="section-title"><span data-zh>学术社团</span><span data-en>ASU Academic Societies</span></h2>
+        <span class="section-badge">Academic Societies (7)</span>
+      </div>
+
+      <div class="club-grid">
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-1'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🇺🇳</div>
+                <div class="club-title-front">MUN 模拟联合国社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Academic Center</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-2'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">📈</div>
+                <div class="club-title-front">Business & Economics 商学社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Academic Center</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-3'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🤖</div>
+                <div class="club-title-front">STEM 机器人与创客社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">STEM Lab</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-4'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🌿</div>
+                <div class="club-title-front">Biological 生物环保社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Bio Lab</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-5'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🧠</div>
+                <div class="club-title-front">Psychology 心理学社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Academic Center</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-6'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">📐</div>
+                <div class="club-title-front">Math Olympiad 数学竞赛社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Lecture Hall</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=asu-7'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🎙️</div>
+                <div class="club-title-front">Literature & Debate 辩论社</div>
+                <div class="badge-bottom badge-green">UNION STUDENT GROUP</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value">Academic</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Auditorium</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 体育与校园社团 (横向平铺多列) -->
+    <section class="clubs-section">
+      <div class="section-title-group">
+        <h2 class="section-title"><span data-zh>体育与校园特色社团</span><span data-en>Sports & Campus Clubs</span></h2>
+        <span class="section-badge" style="background: #FEF3C7; color: #D97706;">Campus Sports & Arts (15)</span>
+      </div>
+
+      <div class="club-grid">
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-1'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🏀</div>
+                <div class="club-title-front">Basketball Club 篮球社</div>
+                <div class="badge-bottom badge-purple">UNIVERSITY SPORTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Sports</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Gymnasium</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-2'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🏸</div>
+                <div class="club-title-front">Badminton Club 羽毛球社</div>
+                <div class="badge-bottom badge-purple">UNIVERSITY SPORTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Sports</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Sports Court</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-3'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">⚽</div>
+                <div class="club-title-front">Football Club 足球社</div>
+                <div class="badge-bottom badge-purple">UNIVERSITY SPORTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Sports</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Main Pitch</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-4'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🏐</div>
+                <div class="club-title-front">Volleyball Club 排球社</div>
+                <div class="badge-bottom badge-purple">UNIVERSITY SPORTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Sports</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Indoor Court</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-5'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🏓</div>
+                <div class="club-title-front">Table Tennis 乒乓球社</div>
+                <div class="badge-bottom badge-purple">UNIVERSITY SPORTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Sports</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Sports Hall</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-6'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">💃</div>
+                <div class="club-title-front">Street Dance 街舞社</div>
+                <div class="badge-bottom badge-blue">CAMPUS ARTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Arts</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Dance Studio</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-7'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🎸</div>
+                <div class="club-title-front">Music Club 摇滚乐队社</div>
+                <div class="badge-bottom badge-blue">CAMPUS ARTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Arts</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Music Room</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-8'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🎨</div>
+                <div class="club-title-front">Fine Arts 艺术绘画社</div>
+                <div class="badge-bottom badge-blue">CAMPUS ARTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Arts</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Art Studio</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-9'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">📸</div>
+                <div class="club-title-front">Photography 摄影社</div>
+                <div class="badge-bottom badge-blue">CAMPUS ARTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Arts</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Media Studio</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-10'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🎭</div>
+                <div class="club-title-front">Drama Club 话剧戏剧社</div>
+                <div class="badge-bottom badge-blue">CAMPUS ARTS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Arts</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Theater</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-11'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">♟️</div>
+                <div class="club-title-front">Chess Club 国际象棋社</div>
+                <div class="badge-bottom badge-blue">CAMPUS CLUBS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Hobbies</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Activity Room A</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-12'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">♟️</div>
+                <div class="club-title-front">Go / Weiqi 围棋社</div>
+                <div class="badge-bottom badge-blue">CAMPUS CLUBS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Hobbies</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Activity Room B</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-13'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🍳</div>
+                <div class="club-title-front">Culinary Arts 烘焙与烹饪社</div>
+                <div class="badge-bottom badge-blue">CAMPUS CLUBS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Life Skills</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Life Kitchen</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-14'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">🌱</div>
+                <div class="club-title-front">Gardening 园艺社</div>
+                <div class="badge-bottom badge-blue">CAMPUS CLUBS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Life Skills</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Rooftop Garden</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="location.href='/club-detail.html?id=campus-15'">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-card-front-content">
+                <div class="club-logo-box">📑</div>
+                <div class="club-title-front">Model United Nations 模拟政协社</div>
+                <div class="badge-bottom badge-blue">CAMPUS CLUBS</div>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div class="back-label">Category</div>
+              <div class="back-value" style="color:#2563EB;">Social Affairs</div>
+              <div class="back-label">Site</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">Meeting Room 2</div>
+              <button class="btn-detail">查看社团详情页 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function switchLanguage(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      localStorage.setItem('site_lang', lang);
+      const btnZH = document.getElementById('btnZH');
+      const btnEN = document.getElementById('btnEN');
+      if (btnZH && btnEN) {
+        if (lang === 'en') {
+          btnEN.classList.add('active');
+          btnZH.classList.remove('active');
+        } else {
+          btnZH.classList.add('active');
+          btnEN.classList.remove('active');
+        }
+      }
+    }
+    (function initLang() {
+      const savedLang = localStorage.getItem('site_lang') || 'zh';
+      switchLanguage(savedLang);
+    })();
+  </script>
+</body>
+</html>
+
+
+<!-- 🌟 全局 Spotlight 搜索弹窗组件 -->
+  <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
+    <div class="spotlight-box">
+      <!-- 实时监听输入触发 handleSearch -->
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、部门、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      
+      <!-- 搜索结果动态挂载容器 -->
+      <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
+        <p style="color: #86868B; font-size: 0.88rem;">输入关键词（如：MUN、篮球、主席团）直接搜索俱乐部与部门...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🌟 升级版全局搜索逻辑与绝对跳转脚本 -->
+  <script>
+    const searchDatabase = [
+      { title: "华爱高中志愿者协会 (Volunteer Association)", url: "/clubs.html?id=volunteer", category: "社团" },
+      { title: "MUN 模拟联合国社 (Model United Nations)", url: "/clubs.html?id=asu-1", category: "社团" },
+      { title: "Business & Economics 商学社", url: "/clubs.html?id=asu-2", category: "社团" },
+      { title: "STEM 机器人与创客社", url: "/clubs.html?id=asu-3", category: "社团" },
+      { title: "Basketball Club 篮球社", url: "/clubs.html?id=campus-1", category: "社团" },
+      { title: "Badminton Club 羽毛球社", url: "/clubs.html?id=campus-2", category: "社团" },
+      { title: "Street Dance 街舞社", url: "/clubs.html?id=campus-6", category: "社团" },
+      { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
+      { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
+      { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
+      { title: "财务部 (Finance)", url: "/dept-finance.html", category: "部门" },
+      { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
+      { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" }
+    ];
+
+    function handleSearch(keyword) {
+      const query = keyword.trim().toLowerCase();
+      const resultsContainer = document.getElementById('searchResultsList');
+      if (!resultsContainer) return;
+
+      if (query === "") {
+        resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词（如：MUN、篮球、主席团）直接搜索俱乐部与部门...</p>`;
+        return;
+      }
+
+      const matches = searchDatabase.filter(item => 
+        item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query)
+      );
+
+      if (matches.length === 0) {
+        resultsContainer.innerHTML = `<p style="color: #EF4444; font-size: 0.88rem;">没有找到相关俱乐部或页面，换个关键词试试吧。</p>`;
+        return;
+      }
+
+      // 清空并用标准 DOM 结构渲染，确保点击 100% 触发跳转
+      resultsContainer.innerHTML = '';
+      const listWrapper = document.createElement('div');
+      listWrapper.style.cssText = 'display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;';
+
+      matches.forEach(match => {
+        const itemEl = document.createElement('div');
+        itemEl.style.cssText = 'padding: 0.7rem 0.9rem; background: #F5F5F7; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;';
+        
+        itemEl.onmouseover = () => itemEl.style.background = '#E5E5EA';
+        itemEl.onmouseout = () => itemEl.style.background = '#F5F5F7';
+
+        // 绑定绝对可靠的 JS 点击跳转事件
+        itemEl.onclick = () => {
+          console.log("跳转到:", match.url);
+          window.location.href = match.url;
+        };
+
+        itemEl.innerHTML = `
+          <span style="font-weight: 600; color: #1D1D1F; font-size: 0.92rem;">${match.title}</span>
+          <span style="font-size: 0.75rem; background: #0071E3; color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px;">${match.category}</span>
+        `;
+        listWrapper.appendChild(itemEl);
+      });
+
+      resultsContainer.appendChild(listWrapper);
+    }
+
+    // 快捷键监听 ⌘K
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openSpotlight();
+      }
+      if (e.key === 'Escape') closeSpotlight();
+    });
+
+    function openSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        setTimeout(() => {
+          const input = document.getElementById('spotlightInput');
+          if (input) {
+            input.value = ''; // 打开时清空
+            input.focus();
+          }
+          const resultsContainer = document.getElementById('searchResultsList');
+          if (resultsContainer) {
+            resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词（如：MUN、篮球、主席团）直接搜索俱乐部与部门...</p>`;
+          }
+        }, 50);
+      }
+    }
+
+    function closeSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) modal.style.display = 'none';
+    }
+  </script>
+  

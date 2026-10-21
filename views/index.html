@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>华爱融合学院高中部学生会 | HUA AI High School Student Union</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .hero-container { max-width: 1380px; margin: 1.8rem auto; padding: 0 1.5rem; }
+    .hero-bento-row { display: grid; grid-template-columns: 280px 1fr 340px; gap: 1.5rem; align-items: stretch; }
+    @media (max-width: 1200px) { .hero-bento-row { grid-template-columns: 1fr 340px; } .left-side-card { display: none; } }
+    @media (max-width: 880px) { .hero-bento-row { grid-template-columns: 1fr; } }
+    .hero-side-card { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(20px); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); padding: 1.8rem 1.5rem; display: flex; flex-direction: column; }
+    .card-section-title { font-size: 1.05rem; font-weight: 800; color: #1D1D1F; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+    .event-item-card { background: #FFFFFF; border-radius: 16px; padding: 1rem; margin-bottom: 0.9rem; border: 1px solid #E5E5E7; cursor: pointer; transition: all 0.25s ease; display: flex; flex-direction: column; gap: 0.4rem; }
+    .event-item-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(107, 17, 26, 0.08); border-color: #6B111A; }
+    .event-item-tag { font-size: 0.72rem; font-weight: 700; color: #BF4800; background: #FFF5F0; padding: 0.2rem 0.5rem; border-radius: 6px; width: fit-content; }
+    .event-item-title { font-size: 0.95rem; font-weight: 700; color: #1D1D1F; line-height: 1.35; }
+    .event-item-time { font-size: 0.78rem; color: #86868B; display: flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem; }
+    .apple-banner-card { background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(20px); border-radius: 28px !important; border: 1px solid rgba(255, 255, 255, 0.9) !important; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.05) !important; padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+    .banner-badge { display: inline-block; color: #BF4800; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .banner-title { font-size: 2.8rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.8rem; }
+    .banner-subtitle { font-size: 1.15rem; color: #86868B; font-weight: 500; max-width: 680px; margin: 0 auto 1.2rem; line-height: 1.5; }
+    .hero-gif-box { max-width: 580px; margin: 1rem auto 1.5rem; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: 2px solid rgba(255, 255, 255, 0.8); }
+    .hero-gif-box img { width: 100%; height: auto; display: block; }
+    .banner-actions { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.8rem; margin-top: 2rem; }
+    .bento-card { background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(16px); border-radius: 24px !important; border: 1px solid rgba(255, 255, 255, 0.8) !important; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important; padding: 2rem; }
+    .stat-number { font-size: 3.5rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-line"></div>
+
+  <!-- 顶部导航栏：已完美加入 Peter的秘密基地 -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
+      </div>
+    </a>
+
+    <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
+      <div class="island-dot"></div>
+      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
+      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="/" class="active"><span data-zh>首页</span><span data-en>Home</span></a></li>
+      <li><a href="/student-council.html"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
+      <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
+      <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>🔥 Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
+      <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
+      <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <button id="btnZH" class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+      <button id="btnEN" class="lang-btn" onclick="switchLanguage('en')">EN</button>
+    </div>
+  </nav>
+
+  <!-- Bento 3 栏主体 -->
+  <main class="hero-container">
+    <div class="hero-bento-row">
+      
+      <!-- 左侧快讯 -->
+      <div class="hero-side-card left-side-card">
+        <div class="card-section-title">
+          <span>📢 校园快讯</span>
+          <span style="font-size:0.75rem; background:#0071E3; color:#fff; padding:0.15rem 0.4rem; border-radius:4px;">LIVE</span>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 1rem; justify-content: center;">
+          <div style="background: #F5F5F7; padding: 1rem; border-radius: 14px;">
+            <div style="font-size:0.8rem; color:#86868B; font-weight:600;">本周聚焦 Focus</div>
+            <div style="font-size:0.92rem; font-weight:700; color:#1D1D1F; margin-top:0.3rem;">2026 社团招新纳新全面开启</div>
+          </div>
+          <div style="background: #FFF5F5; padding: 1rem; border-radius: 14px; border-left: 3px solid #6B111A;">
+            <div style="font-size:0.8rem; color:#6B111A; font-weight:700;">声音提案 Student Voice</div>
+            <div style="font-size:0.88rem; color:#1D1D1F; margin-top:0.3rem;">食堂与图书馆服务征集进行中</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中间 Banner -->
+      <div class="apple-banner-card">
+        <div>
+          <div class="banner-badge">EXCELLENCE · LEADERSHIP · ADVOCACY</div>
+          <h1 class="banner-title">
+            <span data-zh>代表学生声音．服务校园生活</span>
+            <span data-en>Representing Student Voice</span>
+          </h1>
+          <p class="banner-subtitle">
+            <span data-zh>华爱融合学院高中部学生会官方平台 —— 为领袖人才奠基 Inspiring future leaders。</span>
+            <span data-en>The official portal of HUA AI High School Student Union.</span>
+          </p>
+        </div>
+
+        <div class="hero-gif-box">
+          <img src="/images/hero-bg.gif" alt="HPA Hero Dynamics" onerror="this.onerror=null; this.src='/images/hero-bg.png';">
+        </div>
+
+        <div class="banner-actions">
+          <a href="/student-council.html" class="btn-primary">
+            <span data-zh>认识主席团与部门 →</span>
+            <span data-en>Meet the Council →</span>
+          </a>
+          <a href="/community.html" class="btn-primary" style="background: #FFF5F0; color: #BF4800; border: 1px solid #FFD8C2;">
+            <span data-zh>🔥 进入 Peter的秘密基地</span>
+            <span data-en>Peter's Secret Base</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 右侧 Events 活动栏 -->
+      <div class="hero-side-card">
+        <div class="card-section-title">
+          <span>📅 校园活动 Events</span>
+          <a href="/news.html" style="font-size: 0.82rem; color: #0066CC; text-decoration: none; font-weight: 600;">查看全部 →</a>
+        </div>
+
+        <div id="homeEventsList" style="flex: 1; overflow-y: auto;">
+          <p style="color: #86868B; font-size: 0.88rem; text-align: center; padding-top: 2rem;">加载活动列表中...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card">
+        <div class="stat-number">23+</div>
+        <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">活跃学生社团与组织</div>
+        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">包含 MUN 模拟联合国、志愿者协会及 ASU 学术社团。</p>
+      </div>
+      <div class="bento-card">
+        <div class="stat-number">15+</div>
+        <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">本学年大型校园活动</div>
+        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">从艺术节、体育周到国际志愿者服务，精彩不停。</p>
+      </div>
+      <div class="bento-card">
+        <div class="stat-number">100%</div>
+        <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">提案与反馈回应率</div>
+        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">学生声音直接打通校领导层与各部门，倾听每一份建议。</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
+    <div class="spotlight-box">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、Peter的秘密基地、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
+        <p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hpa-mascot-widget" onclick="location.href='/community.html'" title="点击进入 Peter的秘密基地">
+    <div class="mascot-bubble">
+      <span data-zh>来 Peter的秘密基地 一起吐槽交流吧 🐻</span>
+      <span data-en>Welcome to Peter's Secret Base! 🐻</span>
+    </div>
+    <div class="mascot-bear-avatar">
+      <svg width="54" height="54" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="14" fill="#8B4513"/>
+        <circle cx="28" cy="28" r="8" fill="#D2B48C"/>
+        <circle cx="72" cy="28" r="14" fill="#8B4513"/>
+        <circle cx="72" cy="28" r="8" fill="#D2B48C"/>
+        <circle cx="50" cy="50" r="32" fill="#A0522D"/>
+        <circle cx="38" cy="44" r="4" fill="#0F172A"/>
+        <circle cx="62" cy="44" r="4" fill="#0F172A"/>
+        <circle cx="39.5" cy="42.5" r="1.5" fill="#FFFFFF"/>
+        <circle cx="63.5" cy="42.5" r="1.5" fill="#FFFFFF"/>
+        <ellipse cx="50" cy="55" rx="14" ry="10" fill="#F5DEB3"/>
+        <ellipse cx="50" cy="51" rx="5" ry="3.5" fill="#0F172A"/>
+        <path d="M 50 54.5 Q 46 60 42 57" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 50 54.5 Q 54 60 58 57" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+        <rect x="34" y="68" width="32" height="18" rx="5" fill="#6B111A" stroke="#FFFFFF" stroke-width="1.5"/>
+        <text x="50" y="81" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-size="11" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">HPA</text>
+      </svg>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function switchLanguage(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      localStorage.setItem('site_lang', lang);
+      const btnZH = document.getElementById('btnZH');
+      const btnEN = document.getElementById('btnEN');
+      if (btnZH && btnEN) {
+        if (lang === 'en') { btnEN.classList.add('active'); btnZH.classList.remove('active'); }
+        else { btnZH.classList.add('active'); btnEN.classList.remove('active'); }
+      }
+    }
+    (function initLang() { switchLanguage(localStorage.getItem('site_lang') || 'zh'); })();
+
+    var searchDatabase = [
+      { title: "Peter的秘密基地 (Secret Base)", url: "/community.html", category: "社区" },
+      { title: "华爱高中志愿者协会 (Volunteer Association)", url: "/clubs.html?id=volunteer", category: "社团" },
+      { title: "MUN 模拟联合国社 (Model United Nations)", url: "/clubs.html?id=asu-1", category: "社团" },
+      { title: "Business & Economics 商学社", url: "/clubs.html?id=asu-2", category: "社团" },
+      { title: "STEM 机器人与创客社", url: "/clubs.html?id=asu-3", category: "社团" },
+      { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
+      { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
+      { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
+      { title: "财务部 (Finance)", url: "/dept-finance.html", category: "部门" },
+      { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
+      { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" }
+    ];
+
+    function handleSearch(keyword) {
+      const query = keyword.trim().toLowerCase();
+      const resultsContainer = document.getElementById('searchResultsList');
+      if (!resultsContainer) return;
+      if (query === "") {
+        resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>`;
+        return;
+      }
+      const matches = searchDatabase.filter(item => item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query));
+      if (matches.length === 0) {
+        resultsContainer.innerHTML = `<p style="color: #EF4444; font-size: 0.88rem;">未找到相关页面。</p>`;
+        return;
+      }
+      resultsContainer.innerHTML = '';
+      const listWrapper = document.createElement('div');
+      listWrapper.style.cssText = 'display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;';
+      matches.forEach(match => {
+        const itemEl = document.createElement('div');
+        itemEl.style.cssText = 'padding: 0.7rem 0.9rem; background: #F5F5F7; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;';
+        itemEl.onclick = () => { window.location.href = match.url; };
+        itemEl.innerHTML = `<span style="font-weight: 600; color: #1D1D1F; font-size: 0.92rem;">${match.title}</span><span style="font-size: 0.75rem; background: #0071E3; color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px;">${match.category}</span>`;
+        listWrapper.appendChild(itemEl);
+      });
+      resultsContainer.appendChild(listWrapper);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSpotlight(); }
+      if (e.key === 'Escape') closeSpotlight();
+    });
+
+    function openSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        setTimeout(() => {
+          const input = document.getElementById('spotlightInput');
+          if (input) { input.value = ''; input.focus(); }
+        }, 50);
+      }
+    }
+    function closeSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) modal.style.display = 'none'; }
+
+    async function loadHomeEvents() {
+      const container = document.getElementById('homeEventsList');
+      if (!container) return;
+      try {
+        const response = await fetch('/api/news');
+        if (!response.ok) throw new Error('API fetch failed');
+        const allNews = await response.json();
+
+        const events = allNews.filter(item => {
+          if (!item) return false;
+          const cat = String(item.category || '').toLowerCase();
+          const catName = String(item.categoryName || '').toLowerCase();
+          return cat.includes('event') || cat.includes('活动') || catName.includes('event') || catName.includes('活动');
+        });
+
+        if (!events || events.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 3rem 1rem; color: #86868B; font-size: 0.88rem;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+              <p>暂无近期活动发布</p>
+              <span style="font-size: 0.78rem; color: #A1A1A6; margin-top: 0.3rem; display: block;">宣传部发布活动后将在此自动展出</span>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+        events.slice(0, 4).forEach(event => {
+          html += `
+            <div class="event-item-card" onclick="location.href='/news.html?id=${event.id || ''}'">
+              <span class="event-item-tag">📅 ${event.categoryName || event.category || '校园活动'}</span>
+              <div class="event-item-title">${event.title || '无标题'}</div>
+              <div class="event-item-time">
+                <span>🕒 ${event.date || '最新发布'}</span>
+                <span style="margin-left: auto; color:#0066CC; font-weight:600;">查看详情 →</span>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+
+      } catch (err) {
+        console.error('加载活动出现问题:', err);
+        container.innerHTML = `
+          <div style="text-align: center; padding: 3rem 1rem; color: #86868B; font-size: 0.88rem;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+            <p>暂无近期活动发布</p>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadHomeEvents);
+  </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peter的秘密基地 | 华爱融合学院高中部学生会</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .community-hero {
+      background: 
+        linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.90) 100%),
+        url('/images/campus-lake.jpg') center/cover no-repeat;
+      padding: 3.5rem 2rem 2.5rem; text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.08); border-radius: 0 0 28px 28px; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    }
+    .community-container { max-width: 900px; margin: 0 auto 5rem; padding: 0 1.5rem; }
+    
+    /* 发帖卡片 */
+    .post-box-card {
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(0,0,0,0.04); padding: 1.8rem; margin-bottom: 2rem;
+    }
+    .post-input { width: 100%; border: 1px solid #D2D2D7; border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.95rem; font-family: inherit; margin-bottom: 1rem; outline: none; transition: border-color 0.2s; background: #FFFFFF; }
+    .post-input:focus { border-color: #0071E3; box-shadow: 0 0 0 4px rgba(0,113,227,0.1); }
+    
+    /* 帖子流卡片 */
+    .feed-card {
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 8px 25px rgba(0,0,0,0.03); padding: 1.5rem; margin-bottom: 1.2rem; transition: transform 0.2s ease;
+    }
+    .feed-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); }
+    .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+    .feed-author { font-weight: 700; color: #1D1D1F; font-size: 0.95rem; }
+    .feed-tag { font-size: 0.72rem; background: #FFF5F0; color: #BF4800; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 700; }
+    .feed-content { font-size: 1rem; color: #1D1D1F; line-height: 1.5; margin-bottom: 1rem; white-space: pre-wrap; }
+    .feed-footer { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #86868B; border-top: 1px solid #F2F2F7; padding-top: 0.8rem; }
+    .feed-action-btn { background: none; border: none; cursor: pointer; color: #0066CC; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    
+    /* 评论区样式 */
+    .comment-section { margin-top: 1rem; background: #F5F5F7; border-radius: 12px; padding: 1rem; display: none; }
+    .comment-item { font-size: 0.88rem; padding: 0.4rem 0; border-bottom: 1px solid #E5E5EA; color: #1D1D1F; }
+    .comment-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-line"></div>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
+      </div>
+    </a>
+
+    <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
+      <div class="island-dot"></div>
+      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
+      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="/"><span data-zh>首页</span><span data-en>Home</span></a></li>
+      <li><a href="/student-council.html"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
+      <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
+      <li><a href="/community.html" class="active"><span data-zh>Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
+      <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
+      <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <button id="btnZH" class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+      <button id="btnEN" class="lang-btn" onclick="switchLanguage('en')">EN</button>
+    </div>
+  </nav>
+
+  <header class="community-hero">
+    <div style="color: #BF4800; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem;">PETER'S SECRET BASE</div>
+    <h1 style="font-size: 2.8rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.02em; margin-bottom: 0.8rem;">
+      <span data-zh>Peter的秘密基地</span>
+      <span data-en>Peter's Secret Base</span>
+    </h1>
+    <p style="font-size: 1.1rem; color: #424245; max-width: 600px; margin: 0 auto;">专属社区交流与匿名吐槽广场，在这里畅所欲言、直达心声。</p>
+  </header>
+
+  <main class="community-container">
+    
+    <!-- 发帖面板 -->
+    <div class="post-box-card">
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: #1D1D1F; margin-bottom: 1rem;">✍️ 在 Peter的秘密基地 发布动态</h3>
+      <form id="postForm" onsubmit="submitPost(event)">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <input type="text" id="postAuthor" class="post-input" placeholder="署名 / 昵称 (留空则为匿名同学)" />
+          <select id="postCategory" class="post-input">
+            <option value="🔥 秘密吐槽">🔥 秘密吐槽</option>
+            <option value="💡 独家建议">💡 独家建议</option>
+            <option value="🎉 基地交流">🎉 基地交流</option>
+            <option value="🤝 互助求助">🤝 互助求助</option>
+          </select>
+        </div>
+        <input type="text" id="postTitle" class="post-input" placeholder="帖子标题 (例如：给秘密基地提个小建议...)" required />
+        <textarea id="postContent" class="post-input" rows="4" placeholder="分享你的想法或校园新鲜事..." required style="resize: vertical;"></textarea>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.78rem; color: #86868B;">* 提交后将直达 Peter 后台审核，通过后公开展示</span>
+          <button type="submit" class="btn-primary" style="padding: 0.7rem 1.8rem; font-size: 0.95rem;">发布到基地 →</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 帖子流展示区 -->
+    <h2 style="font-size: 1.4rem; font-weight: 800; color: #1D1D1F; margin-bottom: 1.2rem;">📌 秘密基地精选动态</h2>
+    <div id="postsFeedContainer">
+      <p style="text-align: center; color: #86868B; padding: 2rem;">加载基地动态中...</p>
+    </div>
+
+  </main>
+
+  <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
+    <div class="spotlight-box">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、Peter的秘密基地、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
+        <p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
+
+  <script>
+    function switchLanguage(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      localStorage.setItem('site_lang', lang);
+      const btnZH = document.getElementById('btnZH');
+      const btnEN = document.getElementById('btnEN');
+      if (btnZH && btnEN) {
+        if (lang === 'en') { btnEN.classList.add('active'); btnZH.classList.remove('active'); }
+        else { btnZH.classList.add('active'); btnEN.classList.remove('active'); }
+      }
+    }
+    (function initLang() { switchLanguage(localStorage.getItem('site_lang') || 'zh'); })();
+
+    var searchDatabase = [
+      { title: "Peter的秘密基地 (Secret Base)", url: "/community.html", category: "社区" },
+      { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
+      { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
+      { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
+      { title: "财务部 (Finance)", url: "/dept-finance.html", category: "部门" },
+      { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
+      { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" },
+      { title: "审核管理后台 (Admin)", url: "/admin.html", category: "后台" }
+    ];
+
+    function handleSearch(keyword) {
+      const query = keyword.trim().toLowerCase();
+      const resultsContainer = document.getElementById('searchResultsList');
+      if (!resultsContainer) return;
+      if (query === "") { resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>`; return; }
+      const matches = searchDatabase.filter(item => item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query));
+      if (matches.length === 0) { resultsContainer.innerHTML = `<p style="color: #EF4444; font-size: 0.88rem;">未找到相关页面。</p>`; return; }
+      resultsContainer.innerHTML = '';
+      const listWrapper = document.createElement('div');
+      listWrapper.style.cssText = 'display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;';
+      matches.forEach(match => {
+        const itemEl = document.createElement('div');
+        itemEl.style.cssText = 'padding: 0.7rem 0.9rem; background: #F5F5F7; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;';
+        itemEl.onclick = () => { window.location.href = match.url; };
+        itemEl.innerHTML = `<span style="font-weight: 600; color: #1D1D1F; font-size: 0.92rem;">${match.title}</span><span style="font-size: 0.75rem; background: #0071E3; color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px;">${match.category}</span>`;
+        listWrapper.appendChild(itemEl);
+      });
+      resultsContainer.appendChild(listWrapper);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSpotlight(); }
+      if (e.key === 'Escape') closeSpotlight();
+    });
+    function openSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) { modal.style.display = 'flex'; setTimeout(() => { document.getElementById('spotlightInput').focus(); }, 50); } }
+    function closeSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) modal.style.display = 'none'; }
+
+    async function loadPosts() {
+      const container = document.getElementById('postsFeedContainer');
+      try {
+        const res = await fetch('/api/posts');
+        const posts = await res.json();
+        
+        if (!posts || posts.length === 0) {
+          container.innerHTML = `<div style="text-align: center; color: #86868B; padding: 3rem; background: rgba(255,255,255,0.8); border-radius: 20px;">秘密基地暂无公开动态，快来发布第一条新鲜事吧！</div>`;
+          return;
+        }
+
+        let html = '';
+        posts.forEach(p => {
+          let commentsHtml = '';
+          if (p.comments && p.comments.length > 0) {
+            p.comments.forEach(c => {
+              commentsHtml += `<div class="comment-item"><b>${c.author}:</b> ${c.content} <span style="font-size:0.75rem; color:#86868B; float:right;">${c.date}</span></div>`;
+            });
+          } else {
+            commentsHtml = `<div style="color: #86868B; font-size: 0.85rem;">暂无回复，快来参与讨论吧</div>`;
+          }
+
+          html += `
+            <div class="feed-card">
+              <div class="feed-header">
+                <div>
+                  <span class="feed-author">${p.author || '匿名同学'}</span>
+                  <span style="font-size: 0.78rem; color: #86868B; margin-left: 0.5rem;">${p.date}</span>
+                </div>
+                <span class="feed-tag">${p.category}</span>
+              </div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: #1D1D1F; margin-bottom: 0.5rem;">${p.title}</h3>
+              <div class="feed-content">${p.content}</div>
+              <div class="feed-footer">
+                <button class="feed-action-btn" onclick="likePost(${p.id})">👍点赞 (${p.likes || 0})</button>
+                <button class="feed-action-btn" onclick="toggleComments(${p.id})">💬回复 (${p.comments ? p.comments.length : 0})</button>
+              </div>
+              <div id="comment-section-${p.id}" class="comment-section">
+                <div style="margin-bottom: 0.8rem;" id="comment-list-${p.id}">${commentsHtml}</div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <input type="text" id="comment-input-${p.id}" placeholder="写下你的回复..." style="flex:1; padding: 0.5rem 0.8rem; border:1px solid #D2D2D7; border-radius:8px; font-size:0.85rem; outline:none; background:#FFF;" />
+                  <button onclick="submitComment(${p.id})" style="background:#0071E3; color:#fff; border:none; padding: 0.5rem 1rem; border-radius:8px; font-size:0.85rem; cursor:pointer; font-weight:600;">回复</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = `<div style="text-align: center; color: #EF4444; padding: 2rem;">加载失败，请检查服务器连接。</div>`;
+      }
+    }
+
+    async function submitPost(e) {
+      e.preventDefault();
+      const author = document.getElementById('postAuthor').value.trim() || '匿名同学';
+      const category = document.getElementById('postCategory').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const content = document.getElementById('postContent').value.trim();
+
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author, category, title, content })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        document.getElementById('postForm').reset();
+        loadPosts();
+      }
+    }
+
+    async function likePost(id) {
+      await fetch('/api/posts/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      loadPosts();
+    }
+
+    function toggleComments(id) {
+      const section = document.getElementById(`comment-section-${id}`);
+      section.style.display = section.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function submitComment(postId) {
+      const input = document.getElementById(`comment-input-${postId}`);
+      const content = input.value.trim();
+      if (!content) return;
+
+      await fetch('/api/posts/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId, content, author: '热心同学' })
+      });
+      input.value = '';
+      loadPosts();
+      setTimeout(() => { document.getElementById(`comment-section-${postId}`).style.display = 'block'; }, 100);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPosts);
+  </script>
+</body>
+</html>

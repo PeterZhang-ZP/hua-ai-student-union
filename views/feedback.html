@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Voice | 华爱融合学院高中部学生会</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[lang="en"] [data-zh] { display: none !important; }
+    html[lang="en"] [data-en] { display: inline !important; }
+    html[lang="zh"] [data-en] { display: none !important; }
+    html[lang="zh"] [data-zh] { display: inline !important; }
+
+    html[lang="en"] p[data-zh], html[lang="en"] div[data-zh], html[lang="en"] h1[data-zh] { display: none !important; }
+    html[lang="en"] p[data-en], html[lang="en"] div[data-en], html[lang="en"] h1[data-en] { display: block !important; }
+    html[lang="zh"] p[data-en], html[lang="zh"] div[data-en], html[lang="zh"] h1[data-en] { display: none !important; }
+    html[lang="zh"] p[data-zh], html[lang="zh"] div[data-zh], html[lang="zh"] h1[data-zh] { display: block !important; }
+
+    .lang-btn {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #64748B;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: #2563EB;
+      color: #FFFFFF;
+      border-color: #2563EB;
+    }
+
+    .form-wrapper { max-width: 680px; margin: 2rem auto; }
+    .form-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 2.2rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 700; color: #0F172A; margin-bottom: 0.4rem; }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    textarea.form-control { resize: vertical; min-height: 120px; }
+    .btn-submit {
+      width: 100%;
+      background: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #1D4ED8; }
+    .privacy-notice {
+      background: #F8FAFC;
+      border-left: 4px solid #2563EB;
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: #64748B;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-line"></div>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div style="height: 40px; width: 40px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+  <li><a href="/"><span data-zh>首页</span><span data-en>Home</span></a></li>
+  <li><a href="/student-council.html" class="active"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
+  <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
+  <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>🔥 Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
+  <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
+  <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+</ul>
+
+    <!-- 语言切换 -->
+    <div class="nav-controls" style="display: flex; gap: 0.3rem;">
+      <button id="btnZH" class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+      <button id="btnEN" class="lang-btn" onclick="switchLanguage('en')">EN</button>
+    </div>
+  </nav>
+
+  <!-- Hero 区域 -->
+  <header class="hero-section" style="padding: 3rem 2rem 1.5rem; text-align: center;">
+    <div class="hero-badge">ADVOCACY & ENGAGEMENT</div>
+    <h1 style="font-size: 2.8rem; font-weight: 800; color: #0F172A; margin-top: 0.5rem;">Student Voice & Proposals</h1>
+    <p style="color: #475569; max-width: 650px; margin: 0.8rem auto 1.5rem; font-size: 1.05rem;" data-zh>
+      提交您的提案与建言，提案将直接加密发送至您所在班级的班主任与学生会进行处理。
+    </p>
+    <p style="color: #475569; max-width: 650px; margin: 0.8rem auto 1.5rem; font-size: 1.05rem;" data-en>
+      Submit your proposal. Submissions are routed securely to your class advisor and the student union.
+    </p>
+
+    <div>
+      <a href="/student-view.html" style="display: inline-block; background: #0F172A; color: #FFFFFF; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-size: 0.92rem; box-shadow: 0 4px 12px rgba(15,23,42,0.15);">
+        <span data-zh>🔍 查看本班提案处理进度与答复 →</span>
+        <span data-en>🔍 View Class Proposal Status & Responses →</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom: 4rem;">
+    <div class="form-wrapper">
+      
+      <div class="privacy-notice" data-zh>
+        🔒 <strong>隐私保护说明：</strong> 您提交的提案仅供您所在班级的班主任及学生会查阅审核。点击上方按钮可凭班级密码查看本班工单答复。
+      </div>
+      <div class="privacy-notice" data-en>
+        🔒 <strong>Privacy Protection:</strong> Submissions are only visible to your class advisor. Use the button above with class password to track status.
+      </div>
+
+      <div class="form-card">
+        <form id="feedbackForm" onsubmit="submitProposal(event)">
+          
+          <div class="form-group">
+            <label for="className"><span data-zh>班级 / Class</span><span data-en>Class / Grade</span> <span style="color: #EF4444;">*</span></label>
+            <select id="className" class="form-control" required>
+              <option value="">Select Class / 选择班级...</option>
+              <option value="G9A">G9A</option>
+              <option value="G9B">G9B</option>
+              <option value="G9IG">G9IG</option>
+              <option value="G10A">G10A</option>
+              <option value="G10B">G10B</option>
+              <option value="G11A">G11A</option>
+              <option value="G11B">G11B</option>
+              <option value="G12">G12</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="category"><span data-zh>提案类别 / Category</span><span data-en>Proposal Category</span> <span style="color: #EF4444;">*</span></label>
+            <select id="category" class="form-control" required>
+              <option value="">Select Category / 选择类别...</option>
+              <option value="Campus Life">Campus Life & Facilities (校园生活)</option>
+              <option value="Academic">Academic & Policies (学术支持)</option>
+              <option value="Events">Student Union Events (活动建议)</option>
+              <option value="Clubs">Clubs & Societies (社团支持)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="title"><span data-zh>提案标题 / Title</span><span data-en>Title</span> <span style="color: #EF4444;">*</span></label>
+            <input type="text" id="title" class="form-control" placeholder="Brief summary of proposal..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="description"><span data-zh>详细内容 / Description</span><span data-en>Detailed Description</span> <span style="color: #EF4444;">*</span></label>
+            <textarea id="description" class="form-control" placeholder="Provide background and recommended solutions..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="contact"><span data-zh>联系方式 / Contact Email</span><span data-en>Contact Info</span></label>
+            <input type="text" id="contact" class="form-control" placeholder="Student ID or Email (Optional)">
+          </div>
+
+          <div class="form-group" style="display:flex; align-items:center; gap:0.5rem; margin-top: 0.5rem;">
+            <input type="checkbox" id="anonymous" style="width: 16px; height: 16px;">
+            <label for="anonymous" style="margin:0; font-weight: 500; font-size: 0.9rem; color: #475569;">
+              <span data-zh>匿名提交 (Submit Anonymously)</span>
+              <span data-en>Submit Anonymously</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <span data-zh>确认提交提案 / Submit</span>
+            <span data-en>Confirm Submission / Submit</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function switchLanguage(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      localStorage.setItem('site_lang', lang);
+      const btnZH = document.getElementById('btnZH');
+      const btnEN = document.getElementById('btnEN');
+      if (btnZH && btnEN) {
+        if (lang === 'en') {
+          btnEN.classList.add('active');
+          btnZH.classList.remove('active');
+        } else {
+          btnZH.classList.add('active');
+          btnEN.classList.remove('active');
+        }
+      }
+    }
+    (function initLang() {
+      const savedLang = localStorage.getItem('site_lang') || 'zh';
+      switchLanguage(savedLang);
+    })();
+
+    async function submitProposal(event) {
+      event.preventDefault();
+      const payload = {
+        className: document.getElementById('className').value,
+        category: document.getElementById('category').value,
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        contact: document.getElementById('contact').value,
+        anonymous: document.getElementById('anonymous').checked
+      };
+
+      try {
+        const res = await fetch('/api/proposals', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          alert('✅ 提案提交成功！已发送至 ' + payload.className + ' 班主任及学生会。');
+          document.getElementById('feedbackForm').reset();
+        } else {
+          alert('❌ 提交失败，请重试。');
+        }
+      } catch (err) {
+        alert('⚠️ 网络通信故障。');
+      }
+    }
+  </script>
+</body>
+</html>
+
+<!-- 🌟 全局 Spotlight 搜索弹窗组件 -->
+  <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
+    <div class="spotlight-box">
+      <!-- 实时监听输入触发 handleSearch -->
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、部门、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      
+      <!-- 搜索结果动态挂载容器 -->
+      <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
+        <p style="color: #86868B; font-size: 0.88rem;">输入关键词（如：MUN、篮球、主席团）直接搜索俱乐部与部门...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🌟 全局搜索逻辑与快捷键监听脚本 -->
+  <script>
+    const searchDatabase = [
+      { title: "华爱高中志愿者协会 (Volunteer Association)", url: "/clubs.html?id=volunteer", category: "社团" },
+      { title: "MUN 模拟联合国社 (Model United Nations)", url: "/clubs.html?id=asu-1", category: "社团" },
+      { title: "Business & Economics 商学社", url: "/clubs.html?id=asu-2", category: "社团" },
+      { title: "STEM 机器人与创客社", url: "/clubs.html?id=asu-3", category: "社团" },
+      { title: "Basketball Club 篮球社", url: "/clubs.html?id=campus-1", category: "社团" },
+      { title: "Badminton Club 羽毛球社", url: "/clubs.html?id=campus-2", category: "社团" },
+      { title: "Street Dance 街舞社", url: "/clubs.html?id=campus-6", category: "社团" },
+      { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
+      { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
+      { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
+      { title: "财务部 (Finance)", url: "/dept-finance.html", category: "部门" },
+      { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
+      { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" }
+    ];
+
+    function handleSearch(keyword) {
+      const query = keyword.trim().toLowerCase();
+      const resultsContainer = document.getElementById('searchResultsList');
+      if (!resultsContainer) return;
+
+      if (query === "") {
+        resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词（如：MUN、篮球、主席团）直接搜索俱乐部与部门...</p>`;
+        return;
+      }
+
+      const matches = searchDatabase.filter(item => 
+        item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query)
+      );
+
+      if (matches.length === 0) {
+        resultsContainer.innerHTML = `<p style="color: #EF4444; font-size: 0.88rem;">没有找到相关俱乐部或页面，换个关键词试试吧。</p>`;
+        return;
+      }
+
+      let html = '<div style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;">';
+      matches.forEach(match => {
+        html += `
+          <div onclick="location.href='${match.url}'" style="padding: 0.6rem 0.9rem; background: #F5F5F7; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;" onmouseover="this.style.background='#E5E5EA'" onmouseout="this.style.background='#F5F5F7'">
+            <span style="font-weight: 600; color: #1D1D1F; font-size: 0.92rem;">${match.title}</span>
+            <span style="font-size: 0.75rem; background: #0071E3; color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px;">${match.category}</span>
+          </div>
+        `;
+      });
+      html += '</div>';
+      resultsContainer.innerHTML = html;
+    }
+
+    // 快捷键监听 ⌘K
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openSpotlight();
+      }
+      if (e.key === 'Escape') closeSpotlight();
+    });
+
+    function openSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        setTimeout(() => {
+          const input = document.getElementById('spotlightInput');
+          if (input) input.focus();
+        }, 50);
+      }
+    }
+
+    function closeSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) modal.style.display = 'none';
+    }
+    
+  </script>
+  

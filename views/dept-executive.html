@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Board | 华爱融合学院高中部学生会</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .apple-dept-hero {
+      background: 
+        linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.90) 100%),
+        url('/images/campus-lake.jpg') center/cover no-repeat !important;
+      padding: 4rem 2rem 3rem; text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.08); border-radius: 0 0 28px 28px; margin-bottom: 2.5rem;
+    }
+    .apple-dept-hero .hero-badge { color: #BF4800; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .apple-dept-hero .hero-title { font-size: 3rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.02em; margin-bottom: 0.8rem; }
+    .apple-dept-hero .hero-subtitle { font-size: 1.15rem; color: #424245; font-weight: 500; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+
+    .dept-detail-container { max-width: 1200px; margin: 0 auto 5rem; padding: 0 1.5rem; }
+    .back-nav-link { display: inline-flex; align-items: center; gap: 0.4rem; color: #0066CC; font-weight: 700; text-decoration: none; margin-bottom: 1.5rem; }
+
+    /* 🌟 强制横向 4 列并排网格 */
+    .leaders-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 1024px) { .leaders-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+    @media (max-width: 600px) { .leaders-grid { grid-template-columns: 1fr !important; } }
+
+    .leader-card {
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(0,0,0,0.04); padding: 2rem 1.2rem; text-align: center; transition: transform 0.3s ease;
+    }
+    .leader-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(107, 17, 26, 0.08); }
+    .leader-avatar-box { width: 90px; height: 90px; border-radius: 50%; background: #F2F2F7; margin: 0 auto 1.2rem; overflow: hidden; border: 3px solid #FFF; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #86868B; }
+    .leader-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+    .leader-role { font-size: 0.78rem; font-weight: 800; color: #BF4800; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .leader-name { font-size: 1.25rem; font-weight: 800; color: #1D1D1F; }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-line"></div>
+
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
+      </div>
+      <div class="brand-titles">
+        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
+      </div>
+    </a>
+
+    <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
+      <div class="island-dot"></div>
+      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
+      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="/"><span data-zh>首页</span><span data-en>Home</span></a></li>
+      <li><a href="/student-council.html" class="active"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
+      <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
+      <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
+      <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <button id="btnZH" class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+      <button id="btnEN" class="lang-btn" onclick="switchLanguage('en')">EN</button>
+    </div>
+  </nav>
+
+  <header class="apple-dept-hero">
+    <div class="hero-badge">CORE LEADERSHIP</div>
+    <h1 class="hero-title">
+      <span data-zh>主席团 Executive Board</span>
+      <span data-en>Executive Board</span>
+    </h1>
+    <p class="hero-subtitle">
+      <span data-zh>统筹学生会整体运营，对接学校管理层，引领学生会战略发展方向。</span>
+      <span data-en>Leading overall operations, liaising with school management, and setting strategic direction.</span>
+    </p>
+  </header>
+
+  <main class="dept-detail-container">
+    <a href="/student-council.html" class="back-nav-link">← 返回组织架构图</a>
+    
+    <h2 style="font-size: 1.6rem; font-weight: 800; color: #1D1D1F; margin-top: 1rem;">
+      <span data-zh>主席团成员 Leaders</span>
+      <span data-en>Leadership Team</span>
+    </h2>
+
+    <!-- 横向 4 列并排 -->
+    <div class="leaders-grid">
+      <div class="leader-card">
+        <div class="leader-avatar-box">
+          <img src="/images/avatar-placeholder.png" alt="James" onerror="this.parentNode.innerHTML='学生会合照';">
+        </div>
+        <div class="leader-role">PRESIDENT (主席)</div>
+        <div class="leader-name">James</div>
+      </div>
+
+      <div class="leader-card">
+        <div class="leader-avatar-box">
+          <img src="/images/avatar-placeholder.png" alt="Nemo" onerror="this.parentNode.innerHTML='学生会合照';">
+        </div>
+        <div class="leader-role">VICE PRESIDENT (副主席)</div>
+        <div class="leader-name">Nemo</div>
+      </div>
+
+      <div class="leader-card">
+        <div class="leader-avatar-box">
+          <img src="/images/avatar-placeholder.png" alt="Fiona" onerror="this.parentNode.innerHTML='学生会合照';">
+        </div>
+        <div class="leader-role">VICE PRESIDENT (副主席)</div>
+        <div class="leader-name">Fiona</div>
+      </div>
+
+      <div class="leader-card">
+        <div class="leader-avatar-box">
+          <img src="/images/avatar-placeholder.png" alt="Peter 张智鹏" onerror="this.parentNode.innerHTML='学生会合照';">
+        </div>
+        <div class="leader-role">VICE PRESIDENT (副主席)</div>
+        <div class="leader-name">Peter 张智鹏</div>
+      </div>
+    </div>
+  </main>
+
+  <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
+    <div class="spotlight-box">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、部门、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
+        <p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
+
+  <script>
+    function switchLanguage(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      localStorage.setItem('site_lang', lang);
+      const btnZH = document.getElementById('btnZH');
+      const btnEN = document.getElementById('btnEN');
+      if (btnZH && btnEN) {
+        if (lang === 'en') { btnEN.classList.add('active'); btnZH.classList.remove('active'); }
+        else { btnZH.classList.add('active'); btnEN.classList.remove('active'); }
+      }
+    }
+    (function initLang() { switchLanguage(localStorage.getItem('site_lang') || 'zh'); })();
+
+    var searchDatabase = [
+      { title: "华爱高中志愿者协会 (Volunteer Association)", url: "/clubs.html?id=volunteer", category: "社团" },
+      { title: "MUN 模拟联合国社 (Model United Nations)", url: "/clubs.html?id=asu-1", category: "社团" },
+      { title: "Basketball Club 篮球社", url: "/clubs.html?id=campus-1", category: "社团" },
+      { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
+      { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
+      { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
+      { title: "财务部 (Finance)", url: "/dept-finance.html", category: "部门" },
+      { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
+      { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" }
+    ];
+
+    function handleSearch(keyword) {
+      const query = keyword.trim().toLowerCase();
+      const resultsContainer = document.getElementById('searchResultsList');
+      if (!resultsContainer) return;
+      if (query === "") { resultsContainer.innerHTML = `<p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>`; return; }
+      const matches = searchDatabase.filter(item => item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query));
+      if (matches.length === 0) { resultsContainer.innerHTML = `<p style="color: #EF4444; font-size: 0.88rem;">未找到相关页面。</p>`; return; }
+      resultsContainer.innerHTML = '';
+      const listWrapper = document.createElement('div');
+      listWrapper.style.cssText = 'display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;';
+      matches.forEach(match => {
+        const itemEl = document.createElement('div');
+        itemEl.style.cssText = 'padding: 0.7rem 0.9rem; background: #F5F5F7; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;';
+        itemEl.onclick = () => { window.location.href = match.url; };
+        itemEl.innerHTML = `<span style="font-weight: 600; color: #1D1D1F; font-size: 0.92rem;">${match.title}</span><span style="font-size: 0.75rem; background: #0071E3; color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px;">${match.category}</span>`;
+        listWrapper.appendChild(itemEl);
+      });
+      resultsContainer.appendChild(listWrapper);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSpotlight(); }
+      if (e.key === 'Escape') closeSpotlight();
+    });
+
+    function openSpotlight() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) { modal.style.display = 'flex'; setTimeout(() => { const input = document.getElementById('spotlightInput'); if (input) { input.value = ''; input.focus(); } }, 50); }
+    }
+    function closeSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) modal.style.display = 'none'; }
+  </script>
+</body>
+</html>
