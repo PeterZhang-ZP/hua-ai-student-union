@@ -60,7 +60,10 @@
   </nav>
 
   <main class="detail-container">
-    <a href="/clubs.html" class="back-btn">← 返回社团列表页 (Back to Clubs)</a>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+      <a href="/clubs.html" class="back-btn" style="margin-bottom:0;">← 返回社团列表页 (Back to Clubs)</a>
+      <a href="/club-admin.html" style="color:#64748B; font-size:0.82rem; font-weight:600; text-decoration:none;">社团负责人登录 →</a>
+    </div>
 
     <div id="clubContent">
       <div class="club-header-card">
@@ -88,6 +91,11 @@
       <div class="section-card">
         <div class="card-title">📢 重要活动通知 (Events & Notices)</div>
         <div class="card-body" id="clubEvents" style="color:#94A3B8;">信息后期同步更新...</div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-title">📰 社团动态 (Club Articles)</div>
+        <div class="card-body" id="clubArticles" style="color:#94A3B8;">正在加载…</div>
       </div>
     </div>
   </main>
@@ -135,6 +143,25 @@
         $('clubEvents').textContent = c.events || '信息后期同步更新...';
         $('clubEvents').style.color = c.events ? '#475569' : '#94A3B8';
         $('clubEvents').style.whiteSpace = 'pre-line';
+
+        // 已审核通过的社团动态
+        try {
+          const artRes = await fetch('/api/clubs/' + encodeURIComponent(id) + '/articles');
+          const arts = artRes.ok ? await artRes.json() : [];
+          if (arts.length) {
+            $('clubArticles').innerHTML = arts.map((a) => `
+              <a href="/club-article.html?id=${a.id}" style="display:block; padding:0.8rem 1rem; border:1px solid #E2E8F0; border-radius:12px; margin-bottom:0.6rem; text-decoration:none; transition:box-shadow 0.2s;"
+                 onmouseover="this.style.boxShadow='0 4px 10px rgba(0,0,0,0.06)'" onmouseout="this.style.boxShadow='none'">
+                <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">${esc(a.title)}</div>
+                <div style="font-size:0.78rem; color:#94A3B8; margin-top:0.25rem;">${esc(a.author || '')} · ${esc(a.date || '')}</div>
+              </a>`).join('');
+            $('clubArticles').style.color = '#475569';
+          } else {
+            $('clubArticles').innerHTML = '<span style="color:#94A3B8;">暂无已发布的社团动态。</span>';
+          }
+        } catch (e) {
+          $('clubArticles').innerHTML = '<span style="color:#94A3B8;">暂无已发布的社团动态。</span>';
+        }
       } catch (err) {
         $('clubBadge').textContent = '未找到';
         $('clubTitle').textContent = '这个社团还没有资料';

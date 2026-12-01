@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社团后台 | 华爱融合学院高中部学生会</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: url('/images/campus-lake.jpg') no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: rgba(255, 255, 255, 0.86);
+      z-index: -1;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <header class="glass-panel border-b border-slate-200/60 sticky top-0 z-50 py-3.5 px-8 flex justify-between items-center shadow-sm">
+    <div class="flex items-center space-x-3">
+      <span class="font-bold text-slate-800 text-base">华爱融合学院高中部学生会</span>
+    </div>
+    <nav class="flex items-center space-x-6 text-sm font-medium text-slate-600">
+      <a href="/clubs.html" class="hover:text-blue-600 transition">社团天地</a>
+      <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">🏫 社团负责人后台</span>
+      <button onclick="clubLogout()" id="logoutBtn" style="display:none;" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-medium transition">退出登录</button>
+    </nav>
+  </header>
+
+  <!-- 登录层 -->
+  <div id="clubLoginOverlay" style="display:flex; position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
+    <div class="glass-panel rounded-3xl p-8 shadow-2xl border border-white/40" style="max-width:440px; width:100%;">
+      <div class="mx-auto mb-4 flex items-center justify-center rounded-2xl bg-blue-100 text-blue-700" style="width:52px;height:52px;font-size:1.5rem;">🏫</div>
+      <h2 class="text-lg font-bold text-slate-800 mb-1 text-center">社团负责人登录</h2>
+      <p class="text-xs text-slate-500 mb-6 text-center">选择你的社团，输入社团密码。忘记密码请联系总管理员。</p>
+      <form onsubmit="handleClubLogin(event)" class="space-y-3">
+        <select id="clubSelect" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500 bg-white/90">
+          <option value="">正在加载社团列表…</option>
+        </select>
+        <input type="password" id="clubPass" placeholder="社团密码" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500 bg-white/90">
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-sm transition">登录</button>
+      </form>
+      <p id="loginTip" class="text-xs text-rose-600 mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 py-10 space-y-8" id="clubMain" style="display:none;">
+    <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex justify-between items-center">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-blue-300 font-semibold mb-1">Club Console</p>
+        <h1 class="text-2xl font-black" id="clubNameTitle">社团后台</h1>
+        <p class="text-xs text-slate-300 mt-1" id="clubSubTitle"></p>
+      </div>
+      <a href="/clubs.html" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl text-xs font-medium border border-white/10 transition">查看前台页面</a>
+    </div>
+
+    <!-- 发布新动态 -->
+    <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+      <h2 class="text-lg font-bold text-slate-800 mb-1">✍️ 发布社团动态</h2>
+      <p class="text-xs text-slate-500 mb-5">提交后进入总管理员审核队列，审核通过才会出现在社团详情页。</p>
+      <form onsubmit="submitArticle(event)" class="space-y-3">
+        <input id="artTitle" placeholder="标题，例如「本学期第一次例会纪要」" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+        <input id="artAuthor" placeholder="署名（社长姓名 / 部门，可留空）" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+        <textarea id="artContent" rows="8" placeholder="正文：活动回顾、招新信息、比赛战报……" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500"></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-blue-500/20">提交审核</button>
+        </div>
+      </form>
+      <p id="submitTip" class="text-xs mt-2 text-right"></p>
+    </div>
+
+    <!-- 我的动态 -->
+    <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+      <div class="flex justify-between items-center mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">📄 本社团动态</h2>
+          <p class="text-xs text-slate-500 mt-1">待审核 / 已通过 / 被拒绝都会显示在这里。</p>
+        </div>
+        <button onclick="loadMyArticles()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium border border-slate-200 transition">🔄 刷新</button>
+      </div>
+      <div id="myArticles" class="space-y-3">
+        <p class="text-sm text-slate-400 py-6 text-center">正在加载…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center py-8 text-xs text-slate-500 font-medium">
+    © 2026 HUA AI High School Student Union. All rights reserved.
+  </footer>
+
+  <script>
+    let currentClubId = null;
+
+    const statusMeta = {
+      pending:  { text: '待审核', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      approved: { text: '已通过', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      rejected: { text: '已拒绝', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+    };
+
+    async function loadClubOptions() {
+      const select = document.getElementById('clubSelect');
+      try {
+        const res = await fetch('/api/clubs');
+        const clubs = await res.json();
+        select.innerHTML = '<option value="">请选择你的社团…</option>' + clubs
+          .map((c) => `<option value="${c.id}">${c.emoji || ''} ${c.nameZh || c.id}</option>`)
+          .join('');
+      } catch (err) {
+        select.innerHTML = '<option value="">加载失败，请刷新页面</option>';
+      }
+    }
+
+    async function handleClubLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('clubSelect').value;
+      const pass = document.getElementById('clubPass').value.trim();
+      const tip = document.getElementById('loginTip');
+      tip.textContent = '';
+      if (!user) { tip.textContent = '请先选择社团'; return; }
+      if (!pass) { tip.textContent = '请输入社团密码'; return; }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, pass })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          tip.textContent = data.message || '登录失败';
+          return;
+        }
+        if (data.role !== 'club') {
+          tip.textContent = '该账号不是社团账号，请到对应后台登录';
+          return;
+        }
+        enterConsole(data.clubId, data.displayName);
+      } catch (err) {
+        tip.textContent = '网络错误，请重试';
+      }
+    }
+
+    async function enterConsole(clubId, displayName) {
+      currentClubId = clubId;
+      document.getElementById('clubLoginOverlay').style.display = 'none';
+      document.getElementById('clubMain').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('clubNameTitle').textContent = displayName || clubId;
+      document.getElementById('clubSubTitle').textContent = `社团 ID：${clubId}`;
+      await loadMyArticles();
+    }
+
+    async function loadMyArticles() {
+      const box = document.getElementById('myArticles');
+      try {
+        const res = await fetch('/api/club/articles');
+        if (res.status === 401) { showLogin(); return; }
+        const list = await res.json();
+        if (!list.length) {
+          box.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">还没有发布过动态，写一篇试试。</p>';
+          return;
+        }
+        box.innerHTML = list.map((a) => {
+          const meta = statusMeta[a.status] || statusMeta.pending;
+          const feedback = a.feedback ? `<p class="text-xs text-rose-600 mt-1">管理员备注：${escapeHtml(a.feedback)}</p>` : '';
+          const actions = a.status === 'approved'
+            ? `<a href="/club-article.html?id=${a.id}" class="text-xs text-blue-600 hover:underline">查看前台</a>`
+            : `<button onclick="editArticle('${a.id}')" class="text-xs text-blue-600 hover:underline">编辑重提</button>`;
+          return `
+            <div class="border border-slate-200 rounded-2xl p-4 hover:shadow-sm transition">
+              <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${escapeHtml(a.title)}</p>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.author || '')} · ${a.date || ''}</p>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(a.content).slice(0, 80)}…</p>
+                  ${feedback}
+                </div>
+                <div class="text-right whitespace-nowrap space-y-2">
+                  <span class="text-xs px-2.5 py-1 rounded-lg font-semibold border ${meta.cls}">${meta.text}</span>
+                  <div class="flex gap-2 justify-end">
+                    ${actions}
+                    <button onclick="deleteArticle('${a.id}')" class="text-xs text-rose-600 hover:underline">删除</button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = '<p class="text-sm text-rose-500 py-6 text-center">加载失败，请刷新</p>';
+      }
+    }
+
+    async function submitArticle(e) {
+      e.preventDefault();
+      const title = document.getElementById('artTitle').value.trim();
+      const content = document.getElementById('artContent').value.trim();
+      const author = document.getElementById('artAuthor').value.trim();
+      const tip = document.getElementById('submitTip');
+      if (!title || !content) { tip.textContent = '标题和正文都不能为空'; tip.style.color = '#e11d48'; return; }
+
+      try {
+        const res = await fetch('/api/club/articles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, content, author })
+        });
+        if (res.status === 401) { showLogin(); return; }
+        const data = await res.json();
+        if (!res.ok || !data.success) { tip.textContent = data.message || '提交失败'; tip.style.color = '#e11d48'; return; }
+        document.getElementById('artTitle').value = '';
+        document.getElementById('artContent').value = '';
+        document.getElementById('artAuthor').value = '';
+        tip.textContent = '已提交，等待总管理员审核';
+        tip.style.color = '#059669';
+        await loadMyArticles();
+      } catch (err) {
+        tip.textContent = '网络错误，请重试';
+        tip.style.color = '#e11d48';
+      }
+    }
+
+    async function editArticle(id) {
+      const title = prompt('新的标题（留空则不改）：');
+      if (title === null) return;
+      const content = prompt('新的正文（留空则不改）：');
+      if (content === null) return;
+      try {
+        const res = await fetch(`/api/club/articles/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, content })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || '修改失败'); return; }
+        await loadMyArticles();
+      } catch (err) { alert('网络错误'); }
+    }
+
+    async function deleteArticle(id) {
+      if (!confirm('确定删除这篇动态吗？')) return;
+      try {
+        const res = await fetch(`/api/club/articles/${id}`, { method: 'DELETE' });
+        if (!res.ok) { alert('删除失败'); return; }
+        await loadMyArticles();
+      } catch (err) { alert('网络错误'); }
+    }
+
+    function showLogin() {
+      document.getElementById('clubLoginOverlay').style.display = 'flex';
+      document.getElementById('clubMain').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+    }
+
+    async function clubLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (err) { /* ignore */ }
+      showLogin();
+    }
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const me = await res.json();
+          if (me.role === 'club' && me.clubId) { enterConsole(me.clubId, me.clubId); return; }
+        }
+      } catch (err) { /* ignore */ }
+      showLogin();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadClubOptions();
+      checkAuth();
+    });
+  </script>
+</body>
+</html>

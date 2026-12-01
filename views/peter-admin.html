@@ -175,7 +175,119 @@
                 </table>
             </div>
         </div>
+
+        <!-- 社团动态审核队列 -->
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        📝 社团动态审核队列
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">各社团负责人在「社团后台」提交的动态，点「通过」即立刻发布到该社团详情页。</p>
+                </div>
+                <button onclick="loadClubArticles()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
+                    🔄 刷新动态
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4">社团 / 时间</th>
+                            <th class="py-3 px-4">标题与正文</th>
+                            <th class="py-3 px-4">署名</th>
+                            <th class="py-3 px-4">状态</th>
+                            <th class="py-3 px-4 text-right">审核操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-club-articles" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-slate-400">正在加载社团动态...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 社团管理 -->
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        🏫 社团管理
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">修改社团名称、徽标、简介、目标、活动与负责人密码；社团负责人用「社团 ID + 密码」登录社团后台。</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openClubEditor(null)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 shadow-md shadow-blue-500/20">
+                        + 新建社团
+                    </button>
+                    <button onclick="loadAdminClubs()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
+                        🔄 刷新社团
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4">社团</th>
+                            <th class="py-3 px-4">分区</th>
+                            <th class="py-3 px-4">负责人登录</th>
+                            <th class="py-3 px-4 text-right">管理操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-clubs-container" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-slate-400">正在加载社团列表...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
+
+    <!-- 社团编辑弹窗 -->
+    <div id="clubEditModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(6px); z-index:1000; padding:1.5rem; overflow:auto;">
+        <div class="glass-panel rounded-3xl p-8 shadow-2xl border border-white/40" style="max-width:760px; margin:2rem auto;">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-bold text-slate-800" id="clubModalTitle">编辑社团</h3>
+                <button onclick="closeClubEditor()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+                <label class="col-span-1">ID（英文小写，用作登录账号）<input id="mcId" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">Emoji<input id="mcEmoji" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">中文名称<input id="mcNameZh" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">英文名称<input id="mcNameEn" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">分区
+                    <select id="mcSection" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500">
+                        <option value="org">志愿者 / 组织类</option>
+                        <option value="asu">ASU 学术社团</option>
+                        <option value="teacher">老师指导社团</option>
+                        <option value="student">学生自组社团</option>
+                        <option value="sport">体育社团</option>
+                        <option value="elective">选修课社团</option>
+                    </select>
+                </label>
+                <label class="col-span-1">分类标签（英文）<input id="mcCategoryEn" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">指导老师 / 负责人<input id="mcAdvisor" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">活动时间<input id="mcMeeting" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">活动场地<input id="mcSite" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-1">负责人密码<input id="mcPass" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></label>
+                <label class="col-span-2">中文简介<textarea id="mcIntroZh" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></textarea></label>
+                <label class="col-span-2">English Introduction<textarea id="mcIntroEn" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></textarea></label>
+                <label class="col-span-2">本学年目标<textarea id="mcGoals" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></textarea></label>
+                <label class="col-span-2">重要活动通知<textarea id="mcEvents" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-blue-500"></textarea></label>
+            </div>
+            <p id="clubModalTip" class="text-xs mt-3"></p>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeClubEditor()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-medium transition border border-slate-200">取消</button>
+                <button onclick="saveClub()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-md shadow-blue-500/20">保存</button>
+            </div>
+        </div>
+    </div>
 
     <footer class="text-center py-8 text-xs text-slate-500 font-medium">
         © 2026 HUA AI High School Student Union. All rights reserved.
@@ -371,6 +483,233 @@
             } catch (err) { alert('请求异常'); }
         }
 
+
+        // ==================== 社团动态审核 ====================
+        let clubCache = [];
+
+        async function loadClubArticles() {
+            try {
+                const res = await fetch('/api/admin/club-articles');
+                if (res.status === 401) { showPeterLogin(); return; }
+                const list = await res.json();
+                const tbody = document.getElementById('admin-club-articles');
+
+                if (!list || list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">暂无社团动态</td></tr>`;
+                    return;
+                }
+
+                if (!clubCache.length) {
+                    try {
+                        const cr = await fetch('/api/clubs');
+                        if (cr.ok) clubCache = await cr.json();
+                    } catch (e) { /* ignore */ }
+                }
+
+                tbody.innerHTML = list.map(a => {
+                    const club = clubCache.find(c => c.id === a.clubId);
+                    const clubName = club ? `${club.emoji || ''} ${club.nameZh || a.clubId}` : a.clubId;
+                    const st = a.status || 'pending';
+                    const map = {
+                        pending: ['待审核', 'bg-amber-50 text-amber-600 border-amber-200'],
+                        approved: ['已发布', 'bg-emerald-50 text-emerald-600 border-emerald-200'],
+                        rejected: ['已拒绝', 'bg-rose-50 text-rose-600 border-rose-200']
+                    };
+                    const [label, cls] = map[st] || map.pending;
+                    const feedback = a.feedback ? `<p class="text-[11px] text-rose-600 mt-1">理由：${a.feedback}</p>` : '';
+                    const viewLink = st === 'approved'
+                        ? `<a href="/club-article.html?id=${a.id}" target="_blank" class="text-xs text-blue-600 hover:underline">查看</a>`
+                        : '';
+                    return `
+                        <tr class="hover:bg-slate-50/50 transition">
+                            <td class="py-4 px-4 font-medium text-slate-700">
+                                ${clubName}<br><span class="text-xs text-slate-400 font-mono">${a.clubId} · ${a.date || ''}</span>
+                            </td>
+                            <td class="py-4 px-4 max-w-sm">
+                                <p class="font-bold text-slate-800 truncate">${a.title || ''}</p>
+                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${(a.content || '').slice(0, 90)}</p>
+                            </td>
+                            <td class="py-4 px-4 text-xs text-slate-600">${a.author || '社团负责人'}</td>
+                            <td class="py-4 px-4">
+                                <span class="text-xs px-2.5 py-1 rounded-lg font-semibold border ${cls}">${label}</span>
+                                ${feedback}
+                            </td>
+                            <td class="py-4 px-4 text-right space-x-1.5 whitespace-nowrap">
+                                ${st === 'pending' ? `<button onclick="approveClubArticle('${a.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">通过</button>
+                                <button onclick="rejectClubArticle('${a.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">拒绝</button>` : ''}
+                                ${viewLink}
+                                <button onclick="deleteClubArticle('${a.id}')" class="bg-slate-600 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function approveClubArticle(id) {
+            try {
+                const res = await fetch(`/api/admin/club-articles/${id}/approve`, { method: 'POST' });
+                if (res.ok) { loadClubArticles(); } else { alert('操作失败'); }
+            } catch (err) { alert('请求异常'); }
+        }
+
+        async function rejectClubArticle(id) {
+            const reason = prompt('拒绝理由（会显示给社团负责人，可留空）：');
+            if (reason === null) return;
+            try {
+                const res = await fetch(`/api/admin/club-articles/${id}/reject`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feedback: reason })
+                });
+                if (res.ok) { loadClubArticles(); } else { alert('操作失败'); }
+            } catch (err) { alert('请求异常'); }
+        }
+
+        async function deleteClubArticle(id) {
+            if (!confirm('确定删除这篇社团动态吗？')) return;
+            try {
+                const res = await fetch(`/api/admin/club-articles/${id}`, { method: 'DELETE' });
+                if (res.ok) { loadClubArticles(); } else { alert('删除失败'); }
+            } catch (err) { alert('请求异常'); }
+        }
+
+        // ==================== 社团管理 ====================
+        const SECTION_LABEL = {
+            org: '志愿者 / 组织',
+            asu: 'ASU 学术社团',
+            teacher: '老师指导',
+            student: '学生自组',
+            sport: '体育',
+            elective: '选修课'
+        };
+
+        async function loadAdminClubs() {
+            try {
+                const res = await fetch('/api/clubs');
+                const clubs = await res.json();
+                clubCache = clubs;
+                const tbody = document.getElementById('admin-clubs-container');
+
+                if (!clubs || clubs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">暂无社团</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = clubs.map(c => `
+                    <tr class="hover:bg-slate-50/50 transition">
+                        <td class="py-4 px-4">
+                            <p class="font-bold text-slate-800">${c.emoji || ''} ${c.nameZh || c.id}</p>
+                            <p class="text-xs text-slate-400">${c.nameEn || ''}</p>
+                            <p class="text-[11px] text-slate-400 font-mono mt-0.5">/club-detail.html?id=${c.id}</p>
+                        </td>
+                        <td class="py-4 px-4">
+                            <span class="text-xs px-2.5 py-1 rounded-lg font-semibold border bg-slate-50 text-slate-600 border-slate-200">${SECTION_LABEL[c.section] || c.section || '未分区'}</span>
+                        </td>
+                        <td class="py-4 px-4 font-mono text-xs text-slate-600">
+                            ${c.id}<br><span class="text-slate-400">${c.headPassword || 'club2026（默认）'}</span>
+                        </td>
+                        <td class="py-4 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick="openClubEditor('${c.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">编辑</button>
+                            <button onclick="deleteClub('${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function openClubEditor(id) {
+            const c = id ? clubCache.find(x => x.id === id) : null;
+            const set = (el, v) => { document.getElementById(el).value = v || ''; };
+            document.getElementById('clubModalTitle').textContent = c ? `编辑：${c.nameZh || c.id}` : '新建社团';
+            set('mcId', c ? c.id : '');
+            set('mcEmoji', c ? c.emoji : '');
+            set('mcNameZh', c ? c.nameZh : '');
+            set('mcNameEn', c ? c.nameEn : '');
+            set('mcSection', c ? c.section : 'student');
+            set('mcCategoryEn', c ? c.categoryEn : '');
+            set('mcAdvisor', c ? c.advisor : '');
+            set('mcMeeting', c ? c.meeting : '');
+            set('mcSite', c ? c.site : '');
+            set('mcPass', c ? (c.headPassword || '') : '');
+            set('mcIntroZh', c ? c.introZh : '');
+            set('mcIntroEn', c ? c.introEn : '');
+            set('mcGoals', c ? c.goals : '');
+            set('mcEvents', c ? c.events : '');
+            document.getElementById('mcId').disabled = !!c;
+            window.__clubEditIsNew = !c;
+            document.getElementById('clubModalTip').textContent = '';
+            document.getElementById('clubEditModal').style.display = 'block';
+        }
+
+        function closeClubEditor() {
+            document.getElementById('clubEditModal').style.display = 'none';
+        }
+
+        async function saveClub() {
+            const fields = {
+                id: document.getElementById('mcId').value.trim(),
+                emoji: document.getElementById('mcEmoji').value.trim(),
+                nameZh: document.getElementById('mcNameZh').value.trim(),
+                nameEn: document.getElementById('mcNameEn').value.trim(),
+                section: document.getElementById('mcSection').value,
+                categoryEn: document.getElementById('mcCategoryEn').value.trim(),
+                advisor: document.getElementById('mcAdvisor').value.trim(),
+                meeting: document.getElementById('mcMeeting').value.trim(),
+                site: document.getElementById('mcSite').value.trim(),
+                headPassword: document.getElementById('mcPass').value.trim(),
+                introZh: document.getElementById('mcIntroZh').value.trim(),
+                introEn: document.getElementById('mcIntroEn').value.trim(),
+                goals: document.getElementById('mcGoals').value.trim(),
+                events: document.getElementById('mcEvents').value.trim()
+            };
+            const tip = document.getElementById('clubModalTip');
+            if (!fields.id || !fields.nameZh) {
+                tip.textContent = 'ID 和中文名称必填';
+                tip.style.color = '#e11d48';
+                return;
+            }
+
+            const isNew = !!window.__clubEditIsNew;
+            try {
+                const res = await fetch(isNew ? '/api/clubs' : `/api/clubs/${fields.id}`, {
+                    method: isNew ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(fields)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    tip.textContent = data.message || '保存失败';
+                    tip.style.color = '#e11d48';
+                    return;
+                }
+                closeClubEditor();
+                await loadAdminClubs();
+                await loadClubArticles();
+                alert('已保存');
+            } catch (err) {
+                tip.textContent = '网络错误';
+                tip.style.color = '#e11d48';
+            }
+        }
+
+        async function deleteClub(id) {
+            if (!confirm('确定删除该社团吗？该社团的动态文章也会一并消失。')) return;
+            try {
+                const res = await fetch(`/api/clubs/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    clubCache = [];
+                    await loadAdminClubs();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (err) { alert('请求异常'); }
+        }
+
         function showPeterLogin() {
             document.getElementById('peterLoginOverlay').style.display = 'flex';
             document.getElementById('peterMain').style.display = 'none';
@@ -382,6 +721,8 @@
             loadCommunityPosts();
             loadNewsList();
             loadProposals();
+            loadClubArticles();
+            loadAdminClubs();
         }
 
         async function handlePeterLogin(e) {

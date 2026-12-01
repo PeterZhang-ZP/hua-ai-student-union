@@ -8,6 +8,8 @@ const PORT = process.env.PORT || 8090;
 
 // 后台统一密码：优先读取环境变量 HPA_PASSWORD，未配置时使用默认值
 const ADMIN_PASSWORD = process.env.HPA_PASSWORD || 'zzp0815';
+// 社团负责人（head）尚未单独设密码时使用的默认口令
+const CLUB_DEFAULT_PASSWORD = process.env.CLUB_PASSWORD || 'club2026';
 
 // 年级班级清单（前后台共用，避免出现 G91G / G9IG 这种两套写法）
 const CLASSES = ['G9A', 'G9B', 'G9IG', 'G10A', 'G10B', 'G11A', 'G11B', 'G12'];
@@ -22,7 +24,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const DATA_DIR = path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
-['proposals.json', 'posts.json', 'news.json', 'clubs.json'].forEach((name) => {
+['proposals.json', 'posts.json', 'news.json', 'clubs.json', 'clubArticles.json'].forEach((name) => {
   const legacyPath = path.join(__dirname, name);
   const targetPath = path.join(DATA_DIR, name);
   if (fs.existsSync(legacyPath) && !fs.existsSync(targetPath)) {
@@ -168,12 +170,26 @@ app.post('/api/auth/login', (req, res) => {
   const user = String((req.body || {}).user || '').trim();
   const pass = String((req.body || {}).pass || '');
 
+  const lower = user.toLowerCase();
+
+  // 社团负责人登录：账号 = 社团 id（如 business / mun / basketball）
+  const clubs = readJSONFile('clubs.json');
+  const asClub = clubs.find((c) => String(c.id).toLowerCase() === lower);
+  if (asClub) {
+    const expected = asClub.headPassword || CLUB_DEFAULT_PASSWORD;
+    if (pass !== expected) {
+      recordLoginFailure(req);
+      return res.status(401).json({ success: false, message: '社团密码错误' });
+    }
+    issueSession(res, { role: 'club', className: asClub.id, clubId: asClub.id });
+    return res.json({ success: true, role: 'club', clubId: asClub.id, displayName: asClub.nameZh || asClub.id });
+  }
+
   if (pass !== ADMIN_PASSWORD) {
     recordLoginFailure(req);
     return res.status(401).json({ success: false, message: '密码错误' });
   }
 
-  const lower = user.toLowerCase();
   if (lower === 'super') {
     issueSession(res, { role: 'super', className: 'ALL' });
     return res.json({ success: true, role: 'super', className: 'ALL', displayName: 'SUPER 总管理员' });
@@ -226,7 +242,8 @@ app.get('/api/auth/me', (req, res) => {
   res.json({
     success: true,
     role: req.session.role,
-    className: req.session.className
+    className: req.session.className,
+    clubId: req.session.clubId || null
   });
 });
 
@@ -573,7 +590,7 @@ app.put('/api/clubs/:id', requireAuth('super'), (req, res) => {
   if (!target) return res.status(404).json({ success: false, message: '未找到该社团' });
 
   const editable = ['nameZh', 'nameEn', 'emoji', 'section', 'badgeEn', 'badgeColor',
-    'categoryEn', 'site', 'advisor', 'meeting', 'introZh', 'introEn', 'goals', 'events'];
+    'categoryEn', 'site', 'advisor', 'meeting', 'introZh', 'introEn', 'goals', 'events', 'headPassword'];
   const updated = { ...target };
   editable.forEach((key) => {
     if (typeof body[key] === 'string') updated[key] = body[key].slice(0, 3000);
@@ -607,7 +624,8 @@ app.post('/api/clubs', requireAuth('super'), (req, res) => {
     introZh: body.introZh || '',
     introEn: body.introEn || '',
     goals: body.goals || '',
-    events: body.events || ''
+    events: body.events || '',
+    headPassword: body.headPassword || CLUB_DEFAULT_PASSWORD
   };
   clubs.push(club);
   writeJSONFile('clubs.json', clubs);
@@ -621,6 +639,131 @@ app.delete('/api/clubs/:id', requireAuth('super'), (req, res) => {
     return res.status(404).json({ success: false, message: '未找到该社团' });
   }
   writeJSONFile('clubs.json', clubs.filter((c) => c.id !== req.params.id));
+  // 一并清掉该社团的动态文章，避免详情页出现孤儿数据
+  const articles = readJSONFile('clubArticles.json');
+  writeJSONFile('clubArticles.json', articles.filter((a) => a.clubId !== req.params.id));
+  res.json({ success: true });
+});
+
+
+// ==================== 5. 社团动态（文章）接口 ====================
+
+// 公开：某个社团已审核通过的文章
+app.get('/api/clubs/:id/articles', (req, res) => {
+  const list = readJSONFile('clubArticles.json')
+    .filter((a) => a.clubId === req.params.id && a.status === 'approved')
+    .sort((a, b) => b.id - a.id);
+  res.json(list);
+});
+
+// 公开：单篇文章详情（仅已通过）
+app.get('/api/club-articles/:id', (req, res) => {
+  const article = readJSONFile('clubArticles.json').find((a) => String(a.id) === String(req.params.id));
+  if (!article || article.status !== 'approved') {
+    return res.status(404).json({ success: false, message: '文章不存在或尚未通过审核' });
+  }
+  res.json(article);
+});
+
+// 社团负责人：查看本社团全部文章（含待审核 / 被拒）
+app.get('/api/club/articles', requireAuth('club'), (req, res) => {
+  const list = readJSONFile('clubArticles.json')
+    .filter((a) => a.clubId === req.session.clubId)
+    .sort((a, b) => b.id - a.id);
+  res.json(list);
+});
+
+// 社团负责人：发布新动态（进入待审核）
+app.post('/api/club/articles', requireAuth('club'), (req, res) => {
+  const body = req.body || {};
+  const title = String(body.title || '').trim();
+  const content = String(body.content || '').trim();
+  if (!title || !content) {
+    return res.status(400).json({ success: false, message: '标题和正文都不能为空' });
+  }
+  const articles = readJSONFile('clubArticles.json');
+  const article = {
+    id: Date.now(),
+    clubId: req.session.clubId,
+    title: title.slice(0, 120),
+    content: content.slice(0, 8000),
+    author: String(body.author || '社团负责人').slice(0, 40),
+    status: 'pending',
+    feedback: '',
+    date: nowString()
+  };
+  articles.unshift(article);
+  writeJSONFile('clubArticles.json', articles);
+  res.json({ success: true, article });
+});
+
+// 社团负责人：修改自己的文章（仅待审核或被拒可改）
+app.put('/api/club/articles/:id', requireAuth('club'), (req, res) => {
+  const id = String(req.params.id);
+  const body = req.body || {};
+  const articles = readJSONFile('clubArticles.json');
+  const target = articles.find((a) => String(a.id) === id);
+  if (!target) return res.status(404).json({ success: false, message: '文章不存在' });
+  if (target.clubId !== req.session.clubId) {
+    return res.status(403).json({ success: false, message: '只能修改本社团的文章' });
+  }
+  if (target.status === 'approved') {
+    return res.status(400).json({ success: false, message: '已发布的文章不能直接修改，请联系管理员下架后重发' });
+  }
+  const updated = {
+    ...target,
+    title: typeof body.title === 'string' && body.title.trim() ? body.title.slice(0, 120) : target.title,
+    content: typeof body.content === 'string' && body.content.trim() ? body.content.slice(0, 8000) : target.content,
+    status: 'pending',
+    feedback: '',
+    date: nowString()
+  };
+  writeJSONFile('clubArticles.json', articles.map((a) => (String(a.id) === id ? updated : a)));
+  res.json({ success: true, article: updated });
+});
+
+// 社团负责人：删除自己的文章
+app.delete('/api/club/articles/:id', requireAuth('club'), (req, res) => {
+  const id = String(req.params.id);
+  const articles = readJSONFile('clubArticles.json');
+  const target = articles.find((a) => String(a.id) === id);
+  if (!target) return res.status(404).json({ success: false, message: '文章不存在' });
+  if (target.clubId !== req.session.clubId) {
+    return res.status(403).json({ success: false, message: '只能删除本社团的文章' });
+  }
+  writeJSONFile('clubArticles.json', articles.filter((a) => String(a.id) !== id));
+  res.json({ success: true });
+});
+
+// 总管理员：全部社团文章（默认全部，可 ?status=pending 过滤）
+app.get('/api/admin/club-articles', requireAuth('super'), (req, res) => {
+  let list = readJSONFile('clubArticles.json');
+  const status = req.query.status;
+  if (status) list = list.filter((a) => a.status === status);
+  res.json(list.sort((a, b) => b.id - a.id));
+});
+
+// 总管理员：审核通过 / 拒绝
+const auditClubArticle = (status) => (req, res) => {
+  const id = String(req.params.id);
+  const articles = readJSONFile('clubArticles.json');
+  if (!articles.some((a) => String(a.id) === id)) {
+    return res.status(404).json({ success: false, message: '文章不存在' });
+  }
+  const feedback = String((req.body || {}).feedback || '');
+  writeJSONFile('clubArticles.json', articles.map((a) => (
+    String(a.id) === id ? { ...a, status, feedback: feedback.slice(0, 500) } : a
+  )));
+  res.json({ success: true });
+};
+app.post('/api/admin/club-articles/:id/approve', requireAuth('super'), auditClubArticle('approved'));
+app.post('/api/admin/club-articles/:id/reject', requireAuth('super'), auditClubArticle('rejected'));
+
+// 总管理员：删除文章
+app.delete('/api/admin/club-articles/:id', requireAuth('super'), (req, res) => {
+  const id = String(req.params.id);
+  const articles = readJSONFile('clubArticles.json');
+  writeJSONFile('clubArticles.json', articles.filter((a) => String(a.id) !== id));
   res.json({ success: true });
 });
 
