@@ -47,7 +47,21 @@
     </ul>
   </nav>
 
-  <main class="peter-admin-container">
+  <!-- 登录遮罩层 -->
+  <div id="peterLoginOverlay" style="display:flex; position:fixed; inset:0; background:rgba(245,245,247,0.92); backdrop-filter:blur(12px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
+    <div style="background:#fff; border-radius:20px; padding:2.4rem; max-width:420px; width:100%; box-shadow:0 20px 45px rgba(0,0,0,0.12); text-align:center;">
+      <div style="width:48px; height:48px; background:#FFF5F0; color:#BF4800; border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 1.2rem; font-size:1.4rem;">🐻</div>
+      <h2 style="font-size:1.4rem; font-weight:800; color:#1D1D1F; margin-bottom:0.4rem;">秘密基地后台登录</h2>
+      <p style="color:#86868B; font-size:0.88rem; margin-bottom:1.6rem;">仅限总管理员（super）账号进入</p>
+      <form onsubmit="handlePeterLogin(event)">
+        <input type="password" id="peterPass" placeholder="请输入总管理员密码" style="width:100%; padding:0.8rem 1rem; border:1px solid #D2D2D7; border-radius:10px; font-size:0.95rem; margin-bottom:0.9rem; box-sizing:border-box;">
+        <button type="submit" style="width:100%; background:#BF4800; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer;">进入控制台</button>
+      </form>
+      <p style="margin-top:1rem; font-size:0.78rem; color:#86868B;">账号固定为 super，密码与教师后台相同</p>
+    </div>
+  </div>
+
+  <main class="peter-admin-container" id="peterMain" style="display:none;">
     <div class="peter-header">
       <div>
         <span style="color: #BF4800; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;">PETER'S SECRET BASE CONSOLE</span>
@@ -91,10 +105,62 @@
   <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
 
   <script>
+    function showPeterLogin() {
+      document.getElementById('peterLoginOverlay').style.display = 'flex';
+      document.getElementById('peterMain').style.display = 'none';
+    }
+
+    function showPeterConsole() {
+      document.getElementById('peterLoginOverlay').style.display = 'none';
+      document.getElementById('peterMain').style.display = 'block';
+    }
+
+    async function handlePeterLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('peterPass').value.trim();
+      if (!pass) { alert('请输入密码'); return; }
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user: 'super', pass })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert('登录失败：' + (data.message || '密码错误'));
+          return;
+        }
+        document.getElementById('peterPass').value = '';
+        showPeterConsole();
+        loadPeterPosts();
+      } catch (err) {
+        alert('网络错误，登录失败');
+      }
+    }
+
+    async function checkPeterAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const me = await res.json();
+          if (me.role === 'super') {
+            showPeterConsole();
+            loadPeterPosts();
+            return;
+          }
+        }
+      } catch (err) { /* ignore */ }
+      showPeterLogin();
+    }
+
     async function loadPeterPosts() {
       const tbody = document.getElementById('peterAdminTable');
       try {
         const res = await fetch('/api/admin/posts');
+        if (res.status === 401) {
+          showPeterLogin();
+          return;
+        }
         const posts = await res.json();
 
         if (!posts || posts.length === 0) {
@@ -150,7 +216,7 @@
       loadPeterPosts();
     }
 
-    document.addEventListener('DOMContentLoaded', loadPeterPosts);
+    document.addEventListener('DOMContentLoaded', checkPeterAuth);
   </script>
 </body>
 </html>

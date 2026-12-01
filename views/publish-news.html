@@ -42,7 +42,21 @@
     </ul>
   </nav>
 
-  <main class="publish-container">
+  <!-- 发布权限验证 -->
+  <div id="publishLoginOverlay" style="display:none; position:fixed; inset:0; background:rgba(245,245,247,0.92); backdrop-filter:blur(12px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
+    <div style="background:#fff; border-radius:20px; padding:2.4rem; max-width:420px; width:100%; box-shadow:0 20px 45px rgba(0,0,0,0.12); text-align:center;">
+      <div style="width:48px; height:48px; background:#F0F4FF; color:#0071E3; border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 1.2rem; font-size:1.4rem;">🔒</div>
+      <h2 style="font-size:1.4rem; font-weight:800; color:#1D1D1F; margin-bottom:0.4rem;">发布后台身份验证</h2>
+      <p style="color:#86868B; font-size:0.88rem; margin-bottom:1.6rem;">宣传部账号 media，或总管理员 super</p>
+      <form onsubmit="handlePublishLogin(event)">
+        <input type="text" id="publishUser" placeholder="账号（media / super）" value="media" style="width:100%; padding:0.8rem 1rem; border:1px solid #D2D2D7; border-radius:10px; font-size:0.95rem; margin-bottom:0.7rem; box-sizing:border-box;">
+        <input type="password" id="publishPass" placeholder="请输入密码" style="width:100%; padding:0.8rem 1rem; border:1px solid #D2D2D7; border-radius:10px; font-size:0.95rem; margin-bottom:0.9rem; box-sizing:border-box;">
+        <button type="submit" style="width:100%; background:#0071E3; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer;">验证并进入</button>
+      </form>
+    </div>
+  </div>
+
+  <main class="publish-container" id="publishMain" style="display:none;">
     <div class="publish-card">
       <div style="margin-bottom: 2rem;">
         <span style="color: #0071E3; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;">NEWS & EVENTS PUBLISHER</span>
@@ -89,6 +103,58 @@
   <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
 
   <script>
+    function showPublishLogin() {
+      document.getElementById('publishLoginOverlay').style.display = 'flex';
+      document.getElementById('publishMain').style.display = 'none';
+    }
+
+    function showPublishForm() {
+      document.getElementById('publishLoginOverlay').style.display = 'none';
+      document.getElementById('publishMain').style.display = 'block';
+    }
+
+    async function handlePublishLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('publishUser').value.trim();
+      const pass = document.getElementById('publishPass').value.trim();
+      if (!user || !pass) { alert('请输入账号与密码'); return; }
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, pass })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert('验证失败：' + (data.message || '密码错误'));
+          return;
+        }
+        if (!['media', 'super'].includes(data.role)) {
+          alert('该账号没有新闻发布权限');
+          await fetch('/api/auth/logout', { method: 'POST' });
+          return;
+        }
+        document.getElementById('publishPass').value = '';
+        showPublishForm();
+      } catch (err) {
+        alert('网络错误，验证失败');
+      }
+    }
+
+    async function checkPublishAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const me = await res.json();
+          if (['media', 'super'].includes(me.role)) {
+            showPublishForm();
+            return;
+          }
+        }
+      } catch (err) { /* ignore */ }
+      showPublishLogin();
+    }
+
     async function submitNews(event) {
       event.preventDefault();
       
@@ -107,6 +173,11 @@
           method: 'POST',
           body: formData
         });
+        if (res.status === 401 || res.status === 403) {
+          alert('登录已失效，请重新验证身份');
+          showPublishLogin();
+          return;
+        }
         const result = await res.json();
         if (result.success) {
           alert('🎉 文章发布成功！');
@@ -118,6 +189,8 @@
         alert('网络请求异常，请确保后端服务正常运行。');
       }
     }
+
+    document.addEventListener('DOMContentLoaded', checkPublishAuth);
   </script>
 </body>
 </html>

@@ -145,7 +145,7 @@
 
         <div class="form-group-custom">
           <label>班级通用验证密码</label>
-          <input type="password" id="studentPass" class="form-input" placeholder="默认密码为 zzp0815" required>
+          <input type="password" id="studentPass" class="form-input" placeholder="请输入班级密码" required>
         </div>
 
         <button type="submit" class="btn-auth">验证并查阅提案 →</button>
@@ -180,16 +180,32 @@
       const userClass = document.getElementById('studentClass').value;
       const pass = document.getElementById('studentPass').value;
 
-      if (pass !== 'zzp0815') {
-        alert('验证密码不正确！(默认密码为 zzp0815)');
+      if (!userClass) {
+        alert('请先选择班级');
         return;
       }
 
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('proposalScreen').style.display = 'block';
-      document.getElementById('classHeaderTitle').innerText = `${userClass} 班级提案处理进度`;
+      try {
+        const res = await fetch('/api/auth/student-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userClass, pass })
+        });
+        const data = await res.json();
 
-      loadClassProposals(userClass);
+        if (!res.ok || !data.success) {
+          alert('验证失败：' + (data.message || '密码不正确'));
+          return;
+        }
+
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('proposalScreen').style.display = 'block';
+        document.getElementById('classHeaderTitle').innerText = `${userClass} 班级提案处理进度`;
+
+        loadClassProposals(userClass);
+      } catch (err) {
+        alert('网络错误，验证失败');
+      }
     }
 
     async function loadClassProposals(userClass) {
@@ -199,6 +215,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userClass })
         });
+        if (res.status === 401 || res.status === 403) {
+          document.getElementById('proposalScreen').style.display = 'none';
+          document.getElementById('authScreen').style.display = 'flex';
+          alert('登录已失效，请重新验证');
+          return;
+        }
         const list = await res.json();
         const container = document.getElementById('proposalsList');
 

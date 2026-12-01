@@ -91,12 +91,12 @@
       <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 1.8rem;">普通老师输入对应班级（如 G9A），超级管理员输入 <code style="color:#0071E3;">super</code>。</p>
       
       <form onsubmit="handleLogin(event)">
-        <input type="text" id="teacherUser" class="login-input" placeholder="账号（例: G9A 或 super）" required>
-        <input type="password" id="teacherPass" class="login-input" placeholder="请输入密码 (zzp0815)" required>
+        <input type="text" id="teacherUser" class="login-input" placeholder="账号（例: G9A / super / media）" required>
+        <input type="password" id="teacherPass" class="login-input" placeholder="请输入后台密码" required>
         <button type="submit" class="login-btn">安全登录后台</button>
       </form>
       <div style="margin-top: 1.2rem; font-size: 0.8rem; color: var(--text-sub);">
-        默认密码：<code style="background:#F0F4FF; color:#0071E3; padding:0.1rem 0.3rem; border-radius:4px;">zzp0815</code> | 总管理员账号：<code style="background:#F0F4FF; color:#0071E3; padding:0.1rem 0.3rem; border-radius:4px;">super</code>
+        账号：班级代码（如 G9A）、<code style="background:#F0F4FF; color:#0071E3; padding:0.1rem 0.3rem; border-radius:4px;">super</code>、<code style="background:#F0F4FF; color:#0071E3; padding:0.1rem 0.3rem; border-radius:4px;">media</code>；密码由管理员下发
       </div>
     </div>
   </div>
@@ -203,21 +203,39 @@
     let isSuperAdmin = false;
     let currentUserRole = '';
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const user = document.getElementById('teacherUser').value.trim();
       const pass = document.getElementById('teacherPass').value.trim();
 
-      if (pass !== 'zzp0815') {
-        alert('密码错误！默认密码为：zzp0815');
+      if (!user || !pass) {
+        alert('请输入账号与密码');
         return;
       }
 
-      if (user) {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, pass })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          alert('登录失败：' + (data.message || '请检查账号密码'));
+          return;
+        }
+
+        if (data.role === 'student') {
+          alert('班级查阅账号不能进入工单管理后台');
+          await fetch('/api/auth/logout', { method: 'POST' });
+          return;
+        }
+
         document.getElementById('loginOverlay').style.display = 'none';
         document.getElementById('adminMainContent').style.display = 'block';
-        
-        if (user.toLowerCase() === 'super') {
+
+        if (data.role === 'super') {
           isSuperAdmin = true;
           currentUserRole = 'SUPER';
           document.getElementById('currentTeacherBadge').innerText = `👑 SUPER 总管理员`;
@@ -227,7 +245,7 @@
           document.getElementById('filterContainer').style.display = 'block';
         } else {
           isSuperAdmin = false;
-          currentUserRole = user.toUpperCase();
+          currentUserRole = data.className;
           document.getElementById('currentTeacherBadge').innerText = `👨‍🏫 班主任: ${currentUserRole}`;
           document.getElementById('adminConsoleTitle').innerText = `${currentUserRole} 班级专属工单后台`;
           document.getElementById('permissionTip').innerText = `严格权限隔离：您当前仅能查阅和管理 ${currentUserRole} 班级的专属工单。`;
@@ -236,12 +254,13 @@
         }
 
         loadProposals();
-      } else {
-        alert('请输入账号');
+      } catch (err) {
+        alert('网络错误，登录失败');
       }
     }
 
-    function handleLogout() {
+    async function handleLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (err) { /* ignore */ }
       document.getElementById('adminMainContent').style.display = 'none';
       document.getElementById('loginOverlay').style.display = 'flex';
       document.getElementById('teacherUser').value = '';
@@ -254,8 +273,13 @@
       const tbody = document.getElementById('adminTableBody');
       try {
         const res = await fetch('/api/proposals');
+        if (res.status === 401) {
+          handleLogout();
+          return;
+        }
+        if (!res.ok) throw new Error('bad status');
         allProposals = await res.json();
-        
+
         updateStats();
         filterProposals();
       } catch (err) {
