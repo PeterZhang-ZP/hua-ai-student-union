@@ -40,13 +40,23 @@ const readJSONFile = (filename) => {
     const data = fs.readFileSync(filePath, 'utf8');
     return JSON.parse(data) || [];
   } catch (err) {
-    return [];
+    // 主文件损坏时回退到上一次写入的备份，避免历史数据被静默清空
+    try {
+      const backup = JSON.parse(fs.readFileSync(`${filePath}.bak`, 'utf8'));
+      return backup || [];
+    } catch (e) {
+      return [];
+    }
   }
 };
 
 const writeJSONFile = (filename, data) => {
   const filePath = path.join(DATA_DIR, filename);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  const tmpPath = `${filePath}.tmp`;
+  // 先写临时文件再原子替换，并保留上一版备份，避免断电/并发写出半截 JSON
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  if (fs.existsSync(filePath)) fs.copyFileSync(filePath, `${filePath}.bak`);
+  fs.renameSync(tmpPath, filePath);
 };
 
 // 社区数据历史上有 posts.json 与 community.json 两份，这里统一读写，保证两者一致
