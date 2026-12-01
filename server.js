@@ -49,6 +49,18 @@ const writeJSONFile = (filename, data) => {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
 };
 
+// 社区数据历史上有 posts.json 与 community.json 两份，这里统一读写，保证两者一致
+const readPosts = () => {
+  const posts = readJSONFile('posts.json');
+  if (posts.length) return posts;
+  return readJSONFile('community.json');
+};
+
+const writePosts = (list) => {
+  writeJSONFile('posts.json', list);
+  writeJSONFile('community.json', list);
+};
+
 const nowString = () => {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
@@ -352,7 +364,7 @@ app.delete('/api/proposals/:id', requireAuth('teacher', 'super'), (req, res) => 
 
 // 获取公开动态（历史数据没有 status 字段，视为已通过）
 app.get('/api/posts', (req, res) => {
-  const posts = readJSONFile('posts.json').filter(
+  const posts = readPosts().filter(
     (p) => !p.status || p.status === 'approved'
   );
   res.json(posts);
@@ -360,7 +372,7 @@ app.get('/api/posts', (req, res) => {
 
 // 发布动态（进入审核队列，审核通过后才在社区公开展示）
 app.post('/api/posts', (req, res) => {
-  const posts = readJSONFile('posts.json');
+  const posts = readPosts();
   const body = req.body || {};
   const newPost = {
     id: Date.now(),
@@ -375,14 +387,14 @@ app.post('/api/posts', (req, res) => {
     createdAt: nowString()
   };
   posts.unshift(newPost);
-  writeJSONFile('posts.json', posts);
+  writePosts(posts);
   res.json({ success: true, message: '已提交，等待管理员审核后公开展示', post: newPost });
 });
 
 // 点赞
 app.post('/api/posts/like', (req, res) => {
   const id = Number((req.body || {}).id);
-  let posts = readJSONFile('posts.json');
+  let posts = readPosts();
   let found = false;
   posts = posts.map((p) => {
     if (p.id === id) {
@@ -392,7 +404,7 @@ app.post('/api/posts/like', (req, res) => {
     return p;
   });
   if (!found) return res.status(404).json({ success: false, message: '动态不存在' });
-  writeJSONFile('posts.json', posts);
+  writePosts(posts);
   res.json({ success: true });
 });
 
@@ -401,7 +413,7 @@ app.post('/api/posts/comment', (req, res) => {
   const body = req.body || {};
   if (!body.content) return res.status(400).json({ success: false, message: '回复内容不能为空' });
   const postId = Number(body.postId);
-  let posts = readJSONFile('posts.json');
+  let posts = readPosts();
   let found = false;
   posts = posts.map((p) => {
     if (p.id === postId) {
@@ -418,7 +430,7 @@ app.post('/api/posts/comment', (req, res) => {
     return p;
   });
   if (!found) return res.status(404).json({ success: false, message: '动态不存在' });
-  writeJSONFile('posts.json', posts);
+  writePosts(posts);
   res.json({ success: true });
 });
 
@@ -430,11 +442,11 @@ app.get('/api/admin/posts', requireAuth('super'), (req, res) => {
 // 管理端：审核通过 / 拒绝（兼容 peter-admin.html 的 /approve 与 /reject 两种写法）
 const auditPost = (status) => (req, res) => {
   const id = Number(req.params.id);
-  let posts = readJSONFile('posts.json');
+  let posts = readPosts();
   const target = posts.find((p) => p.id === id);
   if (!target) return res.status(404).json({ success: false, message: '动态不存在' });
   posts = posts.map((p) => (p.id === id ? { ...p, status } : p));
-  writeJSONFile('posts.json', posts);
+  writePosts(posts);
   res.json({ success: true });
 };
 
@@ -447,23 +459,23 @@ app.post('/api/admin/posts/audit', requireAuth('super'), (req, res) => {
     return res.status(400).json({ success: false, message: '非法的审核状态' });
   }
   const id = Number(body.id);
-  let posts = readJSONFile('posts.json');
+  let posts = readPosts();
   const target = posts.find((p) => p.id === id);
   if (!target) return res.status(404).json({ success: false, message: '动态不存在' });
 
   posts = posts.map((p) => (p.id === id ? { ...p, status: body.status } : p));
-  writeJSONFile('posts.json', posts);
+  writePosts(posts);
   res.json({ success: true });
 });
 
 // 管理端：删除动态
 app.delete('/api/admin/posts/:id', requireAuth('super'), (req, res) => {
   const id = Number(req.params.id);
-  let posts = readJSONFile('posts.json');
+  let posts = readPosts();
   const initialLength = posts.length;
   posts = posts.filter((p) => p.id !== id);
   if (posts.length < initialLength) {
-    writeJSONFile('posts.json', posts);
+    writePosts(posts);
     res.json({ success: true });
   } else {
     res.status(404).json({ success: false, message: '动态不存在' });
