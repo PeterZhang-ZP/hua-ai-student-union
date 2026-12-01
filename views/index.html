@@ -50,7 +50,7 @@
 
     <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
       <div class="island-dot"></div>
-      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
+      <span data-zh id="clubCountLive">HPA 实时: 正在统计社团… · 按 ⌘K 搜索</span>
       <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
     </div>
 
@@ -208,10 +208,6 @@
 
     var searchDatabase = [
       { title: "Peter的秘密基地 (Secret Base)", url: "/community.html", category: "社区" },
-      { title: "华爱高中志愿者协会 (Volunteer Association)", url: "/clubs.html?id=volunteer", category: "社团" },
-      { title: "MUN 模拟联合国社 (Model United Nations)", url: "/clubs.html?id=asu-1", category: "社团" },
-      { title: "Business & Economics 商学社", url: "/clubs.html?id=asu-2", category: "社团" },
-      { title: "STEM 机器人与创客社", url: "/clubs.html?id=asu-3", category: "社团" },
       { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
       { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
       { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
@@ -219,6 +215,23 @@
       { title: "声音与提案 (Student Voice)", url: "/feedback.html", category: "提案" },
       { title: "新闻网 (News Portal)", url: "/news.html", category: "新闻" }
     ];
+
+    // 社团条目从后端读取，社团改名/增删后首页搜索自动同步
+    (async function loadClubSearchEntries() {
+      try {
+        const res = await fetch('/api/clubs');
+        const clubs = await res.json();
+        searchDatabase = searchDatabase
+          .filter((it) => it.category !== '社团')
+          .concat(clubs.map((c) => ({
+            title: `${c.nameZh || ''} ${c.nameEn || ''}`.trim(),
+            url: `/club-detail.html?id=${c.id}`,
+            category: '社团'
+          })));
+        const counter = document.getElementById('clubCountLive');
+        if (counter) counter.textContent = `HPA 实时: ${clubs.length} 个社团已就绪 · 按 ⌘K 搜索`;
+      } catch (err) { /* 忽略，搜索仍可用 */ }
+    })();
 
     function handleSearch(keyword) {
       const query = keyword.trim().toLowerCase();

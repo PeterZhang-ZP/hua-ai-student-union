@@ -64,23 +64,30 @@
 
     <div id="clubContent">
       <div class="club-header-card">
-        <span class="club-badge">华爱高中学生组织</span>
-        <h1 class="club-title">社团名称（待同步）</h1>
+        <span class="club-badge" id="clubBadge">正在加载…</span>
+        <h1 class="club-title" id="clubTitle">社团名称</h1>
+        <p id="clubTitleEn" style="color:#64748B; font-weight:600; margin:0 0 1rem;"></p>
+        <div id="clubMeta" style="display:flex; flex-wrap:wrap; gap:0.6rem;"></div>
       </div>
 
       <div class="section-card">
         <div class="card-title">📖 社团简介 (About)</div>
-        <div class="card-body" style="color: #94A3B8;">信息后期同步更新...</div>
+        <div class="card-body" id="clubIntroZh">信息后期同步更新...</div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-title">🌍 English Introduction</div>
+        <div class="card-body" id="clubIntroEn">Information will be updated soon...</div>
       </div>
 
       <div class="section-card">
         <div class="card-title">🎯 本学年社团目标 (Annual Goals)</div>
-        <div class="card-body" style="color: #94A3B8;">信息后期同步更新...</div>
+        <div class="card-body" id="clubGoals" style="color:#94A3B8;">信息后期同步更新...</div>
       </div>
 
       <div class="section-card">
         <div class="card-title">📢 重要活动通知 (Events & Notices)</div>
-        <div class="card-body" style="color: #94A3B8;">信息后期同步更新...</div>
+        <div class="card-body" id="clubEvents" style="color:#94A3B8;">信息后期同步更新...</div>
       </div>
     </div>
   </main>
@@ -88,6 +95,53 @@
   <footer class="footer" style="margin-top: 4rem;">
     <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
   </footer>
+<script>
+    (async function () {
+      const id = new URLSearchParams(location.search).get('id');
+      const $ = (el) => document.getElementById(el);
+      const esc = (t) => String(t || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (!id) {
+        $('clubTitle').textContent = '未指定社团';
+        $('clubBadge').textContent = '请从社团列表进入';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/clubs/' + encodeURIComponent(id));
+        if (!res.ok) throw new Error('404');
+        const c = await res.json();
+
+        document.title = (c.nameZh || '社团详情') + ' | 华爱融合学院高中部学生会';
+        $('clubBadge').textContent = c.categoryEn || 'Club';
+        $('clubTitle').textContent = c.nameZh || '社团名称';
+        $('clubTitleEn').textContent = c.nameEn || '';
+
+        const meta = [];
+        if (c.advisor) meta.push(['指导老师 / 负责人', c.advisor]);
+        if (c.meeting) meta.push(['活动时间', c.meeting]);
+        if (c.site) meta.push(['活动场地', c.site]);
+        $('clubMeta').innerHTML = meta.map(([k, v]) => `
+          <span style="background:#F1F5F9; color:#334155; font-size:0.82rem; font-weight:600; padding:0.35rem 0.8rem; border-radius:10px;">
+            ${esc(k)}：${esc(v)}
+          </span>`).join('');
+
+        $('clubIntroZh').textContent = c.introZh || '信息后期同步更新...';
+        $('clubIntroZh').style.color = c.introZh ? '#475569' : '#94A3B8';
+        $('clubIntroEn').textContent = c.introEn || 'Information will be updated soon...';
+        $('clubIntroEn').style.color = c.introEn ? '#475569' : '#94A3B8';
+        $('clubGoals').textContent = c.goals || '信息后期同步更新...';
+        $('clubGoals').style.color = c.goals ? '#475569' : '#94A3B8';
+        $('clubEvents').textContent = c.events || '信息后期同步更新...';
+        $('clubEvents').style.color = c.events ? '#475569' : '#94A3B8';
+        $('clubEvents').style.whiteSpace = 'pre-line';
+      } catch (err) {
+        $('clubBadge').textContent = '未找到';
+        $('clubTitle').textContent = '这个社团还没有资料';
+        $('clubTitleEn').textContent = '请返回社团列表重新选择';
+      }
+    })();
+  </script>
 </body>
 </html>
 

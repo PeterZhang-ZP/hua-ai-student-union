@@ -22,7 +22,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const DATA_DIR = path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
-['proposals.json', 'posts.json', 'news.json'].forEach((name) => {
+['proposals.json', 'posts.json', 'news.json', 'clubs.json'].forEach((name) => {
   const legacyPath = path.join(__dirname, name);
   const targetPath = path.join(DATA_DIR, name);
   if (fs.existsSync(legacyPath) && !fs.existsSync(targetPath)) {
@@ -550,6 +550,80 @@ app.delete(['/api/news/:id', '/api/admin/news/:id'], requireAuth('media', 'super
 });
 
 // 启动服务器
+
+// ==================== 4. 社团信息接口 ====================
+
+// 公开：全部社团
+app.get('/api/clubs', (req, res) => {
+  res.json(readJSONFile('clubs.json'));
+});
+
+// 公开：单个社团（详情页）
+app.get('/api/clubs/:id', (req, res) => {
+  const club = readJSONFile('clubs.json').find((c) => c.id === req.params.id);
+  if (!club) return res.status(404).json({ success: false, message: '未找到该社团' });
+  res.json(club);
+});
+
+// 仅总管理员：修改社团信息（名称 / emoji / 分类 / 简介 / 目标 / 活动通知等）
+app.put('/api/clubs/:id', requireAuth('super'), (req, res) => {
+  const body = req.body || {};
+  let clubs = readJSONFile('clubs.json');
+  const target = clubs.find((c) => c.id === req.params.id);
+  if (!target) return res.status(404).json({ success: false, message: '未找到该社团' });
+
+  const editable = ['nameZh', 'nameEn', 'emoji', 'section', 'badgeEn', 'badgeColor',
+    'categoryEn', 'site', 'advisor', 'meeting', 'introZh', 'introEn', 'goals', 'events'];
+  const updated = { ...target };
+  editable.forEach((key) => {
+    if (typeof body[key] === 'string') updated[key] = body[key].slice(0, 3000);
+  });
+
+  clubs = clubs.map((c) => (c.id === target.id ? updated : c));
+  writeJSONFile('clubs.json', clubs);
+  res.json({ success: true, club: updated });
+});
+
+// 仅总管理员：新增社团
+app.post('/api/clubs', requireAuth('super'), (req, res) => {
+  const body = req.body || {};
+  const clubs = readJSONFile('clubs.json');
+  const id = String(body.id || '').trim();
+  if (!id) return res.status(400).json({ success: false, message: '缺少社团 id' });
+  if (clubs.some((c) => c.id === id)) return res.status(409).json({ success: false, message: '该 id 已存在' });
+
+  const club = {
+    id,
+    section: body.section || 'student',
+    emoji: body.emoji || '🏫',
+    nameZh: body.nameZh || '新社团',
+    nameEn: body.nameEn || '',
+    badgeEn: body.badgeEn || 'NEW CLUB',
+    badgeColor: body.badgeColor || 'badge-green',
+    categoryEn: body.categoryEn || 'Club',
+    site: body.site || 'Campus',
+    advisor: body.advisor || '',
+    meeting: body.meeting || '',
+    introZh: body.introZh || '',
+    introEn: body.introEn || '',
+    goals: body.goals || '',
+    events: body.events || ''
+  };
+  clubs.push(club);
+  writeJSONFile('clubs.json', clubs);
+  res.json({ success: true, club });
+});
+
+// 仅总管理员：删除社团
+app.delete('/api/clubs/:id', requireAuth('super'), (req, res) => {
+  const clubs = readJSONFile('clubs.json');
+  if (!clubs.some((c) => c.id === req.params.id)) {
+    return res.status(404).json({ success: false, message: '未找到该社团' });
+  }
+  writeJSONFile('clubs.json', clubs.filter((c) => c.id !== req.params.id));
+  res.json({ success: true });
+});
+
 app.listen(PORT, () => {
   console.log(`\n============================================================`);
   console.log(`🚀 HPA 学生会系统已完美运行: http://localhost:${PORT}`);
