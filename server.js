@@ -363,7 +363,7 @@ app.delete('/api/proposals/:id', requireAuth('teacher', 'super'), (req, res) => 
 // ==================== 2. 秘密基地社区接口（帖子 / 点赞 / 回复 / 审核） ====================
 
 // 获取公开动态（历史数据没有 status 字段，视为已通过）
-app.get('/api/posts', (req, res) => {
+app.get(['/api/posts', '/api/community'], (req, res) => {
   const posts = readPosts().filter(
     (p) => !p.status || p.status === 'approved'
   );
@@ -371,7 +371,7 @@ app.get('/api/posts', (req, res) => {
 });
 
 // 发布动态（进入审核队列，审核通过后才在社区公开展示）
-app.post('/api/posts', (req, res) => {
+app.post(['/api/posts', '/api/community'], (req, res) => {
   const posts = readPosts();
   const body = req.body || {};
   const newPost = {
@@ -392,8 +392,9 @@ app.post('/api/posts', (req, res) => {
 });
 
 // 点赞
-app.post('/api/posts/like', (req, res) => {
-  const id = Number((req.body || {}).id);
+app.post(['/api/posts/like', '/api/community/:id/like'], (req, res) => {
+  const body = req.body || {};
+  const id = Number(req.params && req.params.id ? req.params.id : body.id);
   let posts = readPosts();
   let found = false;
   posts = posts.map((p) => {
