@@ -209,7 +209,7 @@
 
         container.innerHTML = list.map(item => {
           let tagBg = '#EFF6FF', tagFg = '#2563EB';
-          if (item.status.includes('已批复解决') || item.status.includes('Approved')) {
+          if (item.status.includes('已解决') || item.status.includes('Approved')) {
             tagBg = '#ECFDF5'; tagFg = '#059669';
           } else if (item.status.includes('处理中') || item.status.includes('Progress')) {
             tagBg = '#FEF3C7'; tagFg = '#D97706';
@@ -225,9 +225,9 @@
                 <span class="status-tag" style="background:${tagBg}; color:${tagFg};">${item.status}</span>
               </div>
 
-              <p style="color:#475569; font-size:0.95rem; line-height:1.6; margin-bottom:1rem;">${item.description}</p>
+              <p style="color:#475569; font-size:0.95rem; line-height:1.6; margin-bottom:1rem;">${item.content || item.description || ''}</p>
               
-              <div style="font-size:0.8rem; color:#94A3B8;">📅 提交时间: ${item.timestamp} | 👤 提交方式: ${item.contact}</div>
+              <div style="font-size:0.8rem; color:#94A3B8;">📅 提交时间: ${item.date || item.timestamp || ''} | 👤 提交方式: ${item.anonymous ? '匿名提交' : (item.contact || '实名提交')}</div>
 
               <div class="feedback-box">
                 <strong style="color:#0F172A; display:block; margin-bottom:0.3rem;">💬 班主任 / 学生会官方答复：</strong>

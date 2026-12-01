@@ -145,7 +145,12 @@
       document.getElementById('newsModal').style.display = 'none';
     }
 
-    document.addEventListener('DOMContentLoaded', loadNews);
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadNews();
+      // 支持首页活动卡片直接带 ?id= 跳到对应文章详情
+      const id = new URLSearchParams(location.search).get('id');
+      if (id) openModal(id);
+    });
   </script>
 </body>
 </html>
