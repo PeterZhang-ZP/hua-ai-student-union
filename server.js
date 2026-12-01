@@ -371,7 +371,8 @@ app.post('/api/posts', (req, res) => {
     likes: 0,
     comments: [],
     status: 'pending',
-    date: nowString()
+    date: nowString(),
+    createdAt: nowString()
   };
   posts.unshift(newPost);
   writeJSONFile('posts.json', posts);
@@ -426,7 +427,20 @@ app.get('/api/admin/posts', requireAuth('super'), (req, res) => {
   res.json(readJSONFile('posts.json'));
 });
 
-// 管理端：审核通过 / 拒绝
+// 管理端：审核通过 / 拒绝（兼容 peter-admin.html 的 /approve 与 /reject 两种写法）
+const auditPost = (status) => (req, res) => {
+  const id = Number(req.params.id);
+  let posts = readJSONFile('posts.json');
+  const target = posts.find((p) => p.id === id);
+  if (!target) return res.status(404).json({ success: false, message: '动态不存在' });
+  posts = posts.map((p) => (p.id === id ? { ...p, status } : p));
+  writeJSONFile('posts.json', posts);
+  res.json({ success: true });
+};
+
+app.post('/api/admin/posts/:id/approve', requireAuth('super'), auditPost('approved'));
+app.post('/api/admin/posts/:id/reject', requireAuth('super'), auditPost('rejected'));
+
 app.post('/api/admin/posts/audit', requireAuth('super'), (req, res) => {
   const body = req.body || {};
   if (!['approved', 'rejected'].includes(body.status)) {
@@ -494,7 +508,7 @@ app.post('/api/news', requireAuth('media', 'super'), (req, res) => {
 });
 
 // 删除新闻
-app.delete('/api/news/:id', requireAuth('media', 'super'), (req, res) => {
+app.delete(['/api/news/:id', '/api/admin/news/:id'], requireAuth('media', 'super'), (req, res) => {
   const id = Number(req.params.id);
   const news = readJSONFile('news.json');
   const target = news.find((n) => n.id === id);

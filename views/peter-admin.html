@@ -1,222 +1,324 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Peter的秘密基地 - 专属控制台 | 华爱融合学院高中部学生会</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    .peter-admin-container { max-width: 1280px; margin: 2rem auto; padding: 0 1.5rem; }
-    .peter-header { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(245,245,247,0.9)); backdrop-filter: blur(20px); border-radius: 28px; padding: 2.2rem 2.8rem; box-shadow: 0 12px 35px rgba(0,0,0,0.05); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.9); }
-    .peter-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); border-radius: 24px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.03); margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.8); }
-    .table-custom { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    .table-custom th, .table-custom td { padding: 1rem; text-align: left; border-bottom: 1px solid #E5E5EA; font-size: 0.92rem; vertical-align: top; }
-    .table-custom th { font-weight: 700; color: #1D1D1F; background: #F5F5F7; }
-    .badge-pending { background: #FEF3C7; color: #D97706; padding: 0.25rem 0.7rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; display: inline-block; }
-    .badge-approved { background: #DEF7EC; color: #03543F; padding: 0.25rem 0.7rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; display: inline-block; }
-    .badge-rejected { background: #FDE8E8; color: #9B1C1C; padding: 0.25rem 0.7rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; display: inline-block; }
-    .action-btn { padding: 0.45rem 0.9rem; border-radius: 8px; border: none; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: opacity 0.2s; }
-    .action-btn:hover { opacity: 0.85; }
-    .btn-approve { background: #0E9F6E; color: #fff; margin-right: 0.3rem; }
-    .btn-reject { background: #E02424; color: #fff; margin-right: 0.3rem; }
-    .btn-delete { background: #4B5563; color: #fff; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peter的秘密基地 - 专属管理控制台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: url('/images/campus-lake.jpg') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.82);
+            z-index: -1;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+    </style>
 </head>
-<body>
-
-  <div class="top-accent-line"></div>
-
-  <!-- 顶部导航 -->
-  <nav class="navbar">
-    <a href="/" class="navbar-brand">
-      <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-        <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
-      </div>
-      <div class="brand-titles">
-        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
-        <span class="brand-title-zh">华爱融合学院高中部学生会</span>
-      </div>
-    </a>
-    <ul class="nav-links">
-      <li><a href="/">返回前台首页</a></li>
-      <li><a href="/community.html">Peter的秘密基地</a></li>
-      <li><a href="/peter-admin.html" style="color: #BF4800; font-weight: 800;">🐻 秘密基地专属后台</a></li>
-    </ul>
-  </nav>
-
-  <!-- 登录遮罩层 -->
-  <div id="peterLoginOverlay" style="display:flex; position:fixed; inset:0; background:rgba(245,245,247,0.92); backdrop-filter:blur(12px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
-    <div style="background:#fff; border-radius:20px; padding:2.4rem; max-width:420px; width:100%; box-shadow:0 20px 45px rgba(0,0,0,0.12); text-align:center;">
-      <div style="width:48px; height:48px; background:#FFF5F0; color:#BF4800; border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 1.2rem; font-size:1.4rem;">🐻</div>
-      <h2 style="font-size:1.4rem; font-weight:800; color:#1D1D1F; margin-bottom:0.4rem;">秘密基地后台登录</h2>
-      <p style="color:#86868B; font-size:0.88rem; margin-bottom:1.6rem;">仅限总管理员（super）账号进入</p>
-      <form onsubmit="handlePeterLogin(event)">
-        <input type="password" id="peterPass" placeholder="请输入总管理员密码" style="width:100%; padding:0.8rem 1rem; border:1px solid #D2D2D7; border-radius:10px; font-size:0.95rem; margin-bottom:0.9rem; box-sizing:border-box;">
-        <button type="submit" style="width:100%; background:#BF4800; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer;">进入控制台</button>
-      </form>
-      <p style="margin-top:1rem; font-size:0.78rem; color:#86868B;">账号固定为 super，密码与教师后台相同</p>
-    </div>
-  </div>
-
-  <main class="peter-admin-container" id="peterMain" style="display:none;">
-    <div class="peter-header">
-      <div>
-        <span style="color: #BF4800; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;">PETER'S SECRET BASE CONSOLE</span>
-        <h1 style="font-size: 2.4rem; font-weight: 800; color: #1D1D1F; margin-top: 0.3rem;">Peter的秘密基地 · 专属管理控制台</h1>
-      </div>
-      <div style="background: #FFF5F0; border: 1px solid #FFD8C2; padding: 1rem 1.5rem; border-radius: 16px; text-align: right;">
-        <div style="font-size: 0.8rem; color: #BF4800; font-weight: 700;">COMMANDER</div>
-        <div style="font-size: 1rem; font-weight: 800; color: #1D1D1F; margin-top: 0.1rem;">Peter (张智鹏) · 副主席</div>
-      </div>
-    </div>
-
-    <div class="peter-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
-        <div>
-          <h3 style="font-size: 1.3rem; font-weight: 800; color: #1D1D1F;">🛡️ 社区投稿实时审核队列</h3>
-          <p style="color: #86868B; font-size: 0.9rem; margin-top: 0.2rem;">管理同学们在秘密基地提交的所有匿名吐槽、建议与互动，一键审核通过。</p>
+<body class="text-slate-800">
+    <header class="glass-panel border-b border-slate-200/60 sticky top-0 z-50 py-3.5 px-8 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="font-bold text-slate-800 text-base">华爱融合学院高中部学生会</span>
         </div>
-        <button onclick="loadPeterPosts()" style="background: #F5F5F7; border: 1px solid #D2D2D7; padding: 0.55rem 1.1rem; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">🔄 刷新列表</button>
-      </div>
+        <nav class="flex items-center space-x-6 text-sm font-medium text-slate-600">
+            <a href="index.html" class="hover:text-blue-600 transition">返回前台首页</a>
+            <a href="community.html" class="hover:text-blue-600 transition">Peter的秘密基地</a>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold">🔒 秘密基地专属后台</span>
+            <button onclick="peterLogout()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-medium transition">退出登录</button>
+        </nav>
+    </header>
 
-      <div style="overflow-x: auto;">
-        <table class="table-custom">
-          <thead>
-            <tr>
-              <th style="width: 15%;">动态编号 / 时间</th>
-              <th style="width: 12%;">署名</th>
-              <th style="width: 12%;">分类</th>
-              <th style="width: 33%;">标题与内容</th>
-              <th style="width: 10%;">状态</th>
-              <th style="width: 18%;">审核操作</th>
-            </tr>
-          </thead>
-          <tbody id="peterAdminTable">
-            <tr><td colspan="6" style="text-align: center; color: #86868B; padding: 3rem;">正在加载秘密基地数据...</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- 登录遮罩层：仅总管理员可进入 -->
+    <div id="peterLoginOverlay" style="display:flex; position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
+        <div class="glass-panel rounded-3xl p-8 shadow-2xl border border-white/40" style="max-width:420px; width:100%; text-align:center;">
+            <div class="mx-auto mb-4 flex items-center justify-center rounded-2xl bg-amber-100 text-amber-700" style="width:52px;height:52px;font-size:1.5rem;">🐻</div>
+            <h2 class="text-lg font-bold text-slate-800 mb-1">秘密基地后台登录</h2>
+            <p class="text-xs text-slate-500 mb-6">仅限总管理员（super）账号进入</p>
+            <form onsubmit="handlePeterLogin(event)" class="space-y-3">
+                <input type="password" id="peterPass" placeholder="请输入总管理员密码" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500 bg-white/90">
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-bold text-sm transition">进入控制台</button>
+            </form>
+            <p class="text-[11px] text-slate-400 mt-4">账号固定为 super，密码与教师后台相同</p>
+        </div>
     </div>
-  </main>
 
-  <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
+    <main class="max-w-5xl mx-auto px-4 py-10 space-y-8" id="peterMain" style="display:none;">
+        <!-- 头部标题横幅 -->
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80 flex justify-between items-center bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+            <div>
+                <p class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-1">Peter's Secret Base Console</p>
+                <h1 class="text-2xl font-black">Peter的秘密基地 · 专属管理控制台</h1>
+            </div>
+            <div class="text-right bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-md border border-white/10">
+                <p class="text-xs text-slate-300">COMMANDER</p>
+                <p class="text-sm font-bold text-amber-300">Peter (张智鹏) · 副主席</p>
+            </div>
+        </div>
 
-  <script>
-    function showPeterLogin() {
-      document.getElementById('peterLoginOverlay').style.display = 'flex';
-      document.getElementById('peterMain').style.display = 'none';
-    }
+        <!-- 社区投稿审核队列 -->
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        🚀 社区投稿实时审核队列
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">管理同学们在秘密基地提交的所有匿名吐槽、建议与互动，一键审核通过或拒绝。</p>
+                </div>
+                <button onclick="loadCommunityPosts()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
+                    🔄 刷新列表
+                </button>
+            </div>
 
-    function showPeterConsole() {
-      document.getElementById('peterLoginOverlay').style.display = 'none';
-      document.getElementById('peterMain').style.display = 'block';
-    }
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4">动态编号 / 时间</th>
+                            <th class="py-3 px-4">署名</th>
+                            <th class="py-3 px-4">分类</th>
+                            <th class="py-3 px-4">标题与内容</th>
+                            <th class="py-3 px-4">状态</th>
+                            <th class="py-3 px-4 text-right">审核操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-posts-container" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-400">正在加载社区投稿...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    async function handlePeterLogin(e) {
-      e.preventDefault();
-      const pass = document.getElementById('peterPass').value.trim();
-      if (!pass) { alert('请输入密码'); return; }
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user: 'super', pass })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          alert('登录失败：' + (data.message || '密码错误'));
-          return;
+        <!-- 官方新闻管理与删除 -->
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        📰 官方新闻动态管理与删除
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">管理由新闻后台发布的官方新闻公告，支持在此直接一键删除过期或错误的新闻。</p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="news-admin.html" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 shadow-md shadow-blue-500/20">
+                        + 发布新闻
+                    </a>
+                    <button onclick="loadNewsList()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
+                        🔄 刷新新闻
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4">新闻编号 / 日期</th>
+                            <th class="py-3 px-4">作者 / 栏目</th>
+                            <th class="py-3 px-4">新闻标题与摘要</th>
+                            <th class="py-3 px-4 text-right">管理操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-news-container" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-slate-400">正在加载官方新闻...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-xs text-slate-500 font-medium">
+        © 2026 HUA AI High School Student Union. All rights reserved.
+    </footer>
+
+    <script>
+        async function loadCommunityPosts() {
+            try {
+                const res = await fetch('/api/admin/posts');
+                if (res.status === 401) { showPeterLogin(); return; }
+                const posts = await res.json();
+                const tbody = document.getElementById('admin-posts-container');
+
+                if (!posts || posts.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">暂无待审核投稿</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = posts.map(p => {
+                    const statusText = p.status === 'approved' ? '已通过' : (p.status === 'rejected' ? '已拒绝' : '待审核');
+                    const statusClass = p.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : (p.status === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-amber-50 text-amber-600 border-amber-200');
+
+                    return `
+                        <tr class="hover:bg-slate-50/50 transition">
+                            <td class="py-4 px-4 font-mono text-xs text-slate-500">
+                                #${p.id}<br><span class="text-slate-400">${p.createdAt || ''}</span>
+                            </td>
+                            <td class="py-4 px-4 font-medium text-slate-700">${p.author || '匿名同学'}</td>
+                            <td class="py-4 px-4">
+                                <span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-md font-semibold">${p.category || '秘密吐槽'}</span>
+                            </td>
+                            <td class="py-4 px-4 max-w-xs">
+                                <p class="font-bold text-slate-800 truncate">${p.title || '无标题'}</p>
+                                <p class="text-xs text-slate-500 truncate mt-0.5">${p.content || ''}</p>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="text-xs px-2.5 py-1 rounded-lg font-semibold border ${statusClass}">${statusText}</span>
+                            </td>
+                            <td class="py-4 px-4 text-right space-x-2">
+                                <button onclick="updateCommunityStatus('${p.id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">通过</button>
+                                <button onclick="updateCommunityStatus('${p.id}', 'rejected')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">拒绝</button>
+                                <button onclick="deleteCommunityPost('${p.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
         }
-        document.getElementById('peterPass').value = '';
-        showPeterConsole();
-        loadPeterPosts();
-      } catch (err) {
-        alert('网络错误，登录失败');
-      }
-    }
 
-    async function checkPeterAuth() {
-      try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const me = await res.json();
-          if (me.role === 'super') {
-            showPeterConsole();
-            loadPeterPosts();
-            return;
-          }
-        }
-      } catch (err) { /* ignore */ }
-      showPeterLogin();
-    }
-
-    async function loadPeterPosts() {
-      const tbody = document.getElementById('peterAdminTable');
-      try {
-        const res = await fetch('/api/admin/posts');
-        if (res.status === 401) {
-          showPeterLogin();
-          return;
-        }
-        const posts = await res.json();
-
-        if (!posts || posts.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #86868B; padding: 3rem;">暂无任何投稿记录</td></tr>`;
-          return;
+        async function updateCommunityStatus(id, status) {
+            try {
+                const endpoint = status === 'approved' ? `/api/admin/posts/${id}/approve` : `/api/admin/posts/${id}/reject`;
+                const res = await fetch(endpoint, { method: 'POST' });
+                if (res.ok) {
+                    loadCommunityPosts();
+                } else {
+                    alert('操作失败');
+                }
+            } catch (err) {
+                alert('请求异常');
+            }
         }
 
-        let html = '';
-        posts.forEach(p => {
-          let statusBadge = `<span class="badge-pending">待审核</span>`;
-          if (p.status === 'approved') statusBadge = `<span class="badge-approved">已通过</span>`;
-          if (p.status === 'rejected') statusBadge = `<span class="badge-rejected">已拒绝</span>`;
+        async function deleteCommunityPost(id) {
+            if (!confirm('确定要彻底删除这条动态吗？')) return;
+            try {
+                const res = await fetch(`/api/admin/posts/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadCommunityPosts();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (err) {
+                alert('请求异常');
+            }
+        }
 
-          html += `
-            <tr>
-              <td>
-                <div style="font-weight:700; color:#1D1D1F;">#${p.id.toString().slice(-6)}</div>
-                <div style="font-size:0.75rem; color:#86868B; margin-top:0.2rem;">${p.date}</div>
-              </td>
-              <td><b style="color:#1D1D1F;">${p.author || '匿名'}</b></td>
-              <td><span style="font-size:0.78rem; background:#FFF5F0; color:#BF4800; padding:0.2rem 0.6rem; border-radius:6px; font-weight:700;">${p.category}</span></td>
-              <td>
-                <div style="font-weight:700; color:#1D1D1F; font-size:0.98rem; margin-bottom:0.2rem;">${p.title}</div>
-                <div style="font-size:0.85rem; color:#424245; word-break: break-all; line-height: 1.4;">${p.content}</div>
-              </td>
-              <td>${statusBadge}</td>
-              <td>
-                <button class="action-btn btn-approve" onclick="auditPost(${p.id}, 'approved')">通过</button>
-                <button class="action-btn btn-reject" onclick="auditPost(${p.id}, 'rejected')">拒绝</button>
-                <button class="action-btn btn-delete" onclick="deletePost(${p.id})">删除</button>
-              </td>
-            </tr>
-          `;
-        });
-        tbody.innerHTML = html;
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #EF4444; padding: 3rem;">加载后台数据失败</td></tr>`;
-      }
-    }
+        async function loadNewsList() {
+            try {
+                const res = await fetch('/api/news');
+                const newsList = await res.json();
+                const tbody = document.getElementById('admin-news-container');
 
-    async function auditPost(id, status) {
-      await fetch('/api/admin/posts/audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status })
-      });
-      loadPeterPosts();
-    }
+                if (!newsList || newsList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">暂无官方新闻记录</td></tr>`;
+                    return;
+                }
 
-    async function deletePost(id) {
-      if (!confirm('确定要永久删除这条动态吗？')) return;
-      await fetch(`/api/admin/posts/${id}`, { method: 'DELETE' });
-      loadPeterPosts();
-    }
+                tbody.innerHTML = newsList.map(n => `
+                    <tr class="hover:bg-slate-50/50 transition">
+                        <td class="py-4 px-4 font-mono text-xs text-slate-500">
+                            #${n.id}<br><span class="text-slate-400">${n.date || ''}</span>
+                        </td>
+                        <td class="py-4 px-4 font-medium text-slate-700">
+                            ${n.author || '学生会'} <span class="text-xs text-slate-400 block">${n.category || '公告'}</span>
+                        </td>
+                        <td class="py-4 px-4 max-w-sm">
+                            <p class="font-bold text-slate-800 truncate">${n.title || ''}</p>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${n.summary || ''}</p>
+                        </td>
+                        <td class="py-4 px-4 text-right">
+                            <button onclick="deleteNews('${n.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
 
-    document.addEventListener('DOMContentLoaded', checkPeterAuth);
-  </script>
+        async function deleteNews(id) {
+            if (!confirm('确定要删除这条官方新闻吗？')) return;
+            try {
+                const res = await fetch(`/api/admin/news/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadNewsList();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (err) {
+                alert('请求异常');
+            }
+        }
+
+        function showPeterLogin() {
+            document.getElementById('peterLoginOverlay').style.display = 'flex';
+            document.getElementById('peterMain').style.display = 'none';
+        }
+
+        function showPeterConsole() {
+            document.getElementById('peterLoginOverlay').style.display = 'none';
+            document.getElementById('peterMain').style.display = 'block';
+            loadCommunityPosts();
+            loadNewsList();
+        }
+
+        async function handlePeterLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('peterPass').value.trim();
+            if (!pass) { alert('请输入密码'); return; }
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: 'super', pass })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert('登录失败：' + (data.message || '密码错误'));
+                    return;
+                }
+                document.getElementById('peterPass').value = '';
+                showPeterConsole();
+            } catch (err) {
+                alert('网络错误，登录失败');
+            }
+        }
+
+        async function peterLogout() {
+            try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (err) { /* ignore */ }
+            showPeterLogin();
+        }
+
+        async function checkPeterAuth() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (res.ok) {
+                    const me = await res.json();
+                    if (me.role === 'super') { showPeterConsole(); return; }
+                }
+            } catch (err) { /* ignore */ }
+            showPeterLogin();
+        }
+
+        document.addEventListener('DOMContentLoaded', checkPeterAuth);
+    </script>
 </body>
 </html>
