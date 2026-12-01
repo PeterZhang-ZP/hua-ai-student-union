@@ -192,5 +192,17 @@
 
     document.addEventListener('DOMContentLoaded', checkPublishAuth);
   </script>
+<script>
+  // 环境提示：本机测试站与线上正式站数据不互通，避免发帖后到另一个地址的后台找不到
+  (function () {
+    var h = location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0') {
+      var tip = document.createElement('div');
+      tip.textContent = '⚠️ 本机测试站：数据与线上不互通，发帖/发新闻请到 162.14.120.191:8090';
+      tip.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999999;background:#f59e0b;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:360px';
+      document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(tip); });
+    }
+  })();
+</script>
 </body>
 </html>
