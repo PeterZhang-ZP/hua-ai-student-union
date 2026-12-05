@@ -520,6 +520,64 @@ app.get('/api/news', (req, res) => {
   res.json(news);
 });
 
+// 只接受 YYYY-MM-DD，其它一律当空
+function normalizeDate(value) {
+  const v = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+  const d = new Date(`${v}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? '' : v;
+}
+
+// 首页活动日历：新闻 + 已通过的社团动态，合并成一份活动清单
+app.get('/api/events', (req, res) => {
+  const clubs = readJSONFile('clubs.json');
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  const events = [];
+
+  readJSONFile('news.json')
+    .filter((n) => !n.status || n.status === 'approved')
+    .forEach((n) => {
+      const date = normalizeDate(n.eventDate) || normalizeDate(n.date);
+      if (!date) return;
+      events.push({
+        id: String(n.id),
+        source: 'news',
+        category: n.category || 'News (官方快讯)',
+        title: n.title || '未命名活动',
+        summary: String(n.content || '').replace(/<[^>]+>/g, '').slice(0, 90),
+        date,
+        time: n.eventTime || '',
+        eventDate: normalizeDate(n.eventDate),
+        url: `/news.html?id=${encodeURIComponent(n.id)}`
+      });
+    });
+
+  readJSONFile('clubArticles.json')
+    .filter((a) => a.status === 'approved')
+    .forEach((a) => {
+      const date = normalizeDate(a.eventDate) || normalizeDate(a.date);
+      if (!date) return;
+      const club = clubMap.get(a.clubId) || {};
+      events.push({
+        id: String(a.id),
+        source: 'club',
+        category: '社团活动',
+        title: a.title || '社团动态',
+        summary: String(a.content || '').replace(/<[^>]+>/g, '').slice(0, 90),
+        date,
+        time: a.eventTime || '',
+        eventDate: normalizeDate(a.eventDate),
+        clubId: a.clubId,
+        clubName: club.nameZh || club.nameEn || a.clubId || '',
+        emoji: club.emoji || '🎯',
+        url: `/club-article.html?id=${encodeURIComponent(a.id)}`
+      });
+    });
+
+  events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  res.json({ events, today: nowString().slice(0, 10) });
+});
+
 // 发布新闻（需宣传部或总管理员登录；multipart：标题 / 分类 / 正文 / 署名 / 封面图）
 app.post('/api/news', requireAuth('media', 'super'), (req, res) => {
   upload.single('image')(req, res, (err) => {
@@ -539,7 +597,9 @@ app.post('/api/news', requireAuth('media', 'super'), (req, res) => {
       author: body.author || '宣传部 (Media & Press Dept)',
       image: req.file ? `/uploads/${req.file.filename}` : '',
       status: 'approved',
-      date: nowString().slice(0, 10)
+      date: nowString().slice(0, 10),
+      eventDate: normalizeDate(body.eventDate),
+      eventTime: String(body.eventTime || '').slice(0, 20)
     };
     news.unshift(newItem);
     writeJSONFile('news.json', news);
@@ -690,7 +750,9 @@ app.post('/api/club/articles', requireAuth('club'), (req, res) => {
     author: String(body.author || '社团负责人').slice(0, 40),
     status: 'pending',
     feedback: '',
-    date: nowString()
+    date: nowString(),
+    eventDate: normalizeDate(body.eventDate),
+    eventTime: String(body.eventTime || '').slice(0, 20)
   };
   articles.unshift(article);
   writeJSONFile('clubArticles.json', articles);

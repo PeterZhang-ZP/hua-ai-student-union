@@ -71,6 +71,10 @@
       <form onsubmit="submitArticle(event)" class="space-y-3">
         <input id="artTitle" placeholder="标题，例如「本学期第一次例会纪要」" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
         <input id="artAuthor" placeholder="署名（社长姓名 / 部门，可留空）" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+        <div class="flex gap-3">
+          <input type="date" id="artEventDate" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" title="活动举办日期（选填，填了会出现在首页日历）">
+          <input id="artEventTime" placeholder="时间，如 16:30" class="w-32 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+        </div>
         <textarea id="artContent" rows="8" placeholder="正文：活动回顾、招新信息、比赛战报……" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500"></textarea>
         <div class="flex justify-end">
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-blue-500/20">提交审核</button>
@@ -205,6 +209,8 @@
       const title = document.getElementById('artTitle').value.trim();
       const content = document.getElementById('artContent').value.trim();
       const author = document.getElementById('artAuthor').value.trim();
+      const eventDate = document.getElementById('artEventDate').value;
+      const eventTime = document.getElementById('artEventTime').value.trim();
       const tip = document.getElementById('submitTip');
       if (!title || !content) { tip.textContent = '标题和正文都不能为空'; tip.style.color = '#e11d48'; return; }
 
@@ -212,7 +218,7 @@
         const res = await fetch('/api/club/articles', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, content, author })
+          body: JSON.stringify({ title, content, author, eventDate, eventTime })
         });
         if (res.status === 401) { showLogin(); return; }
         const data = await res.json();
@@ -220,6 +226,8 @@
         document.getElementById('artTitle').value = '';
         document.getElementById('artContent').value = '';
         document.getElementById('artAuthor').value = '';
+        document.getElementById('artEventDate').value = '';
+        document.getElementById('artEventTime').value = '';
         tip.textContent = '已提交，等待总管理员审核';
         tip.style.color = '#059669';
         await loadMyArticles();

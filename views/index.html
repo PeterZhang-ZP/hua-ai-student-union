@@ -10,8 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     .hero-container { max-width: 1380px; margin: 1.8rem auto; padding: 0 1.5rem; }
-    .hero-bento-row { display: grid; grid-template-columns: 280px 1fr 340px; gap: 1.5rem; align-items: stretch; }
-    @media (max-width: 1200px) { .hero-bento-row { grid-template-columns: 1fr 340px; } .left-side-card { display: none; } }
+    .hero-bento-row { display: grid; grid-template-columns: 280px 1fr 380px; gap: 1.5rem; align-items: stretch; }
+    @media (max-width: 1200px) { .hero-bento-row { grid-template-columns: 1fr 380px; } .left-side-card { display: none; } }
     @media (max-width: 880px) { .hero-bento-row { grid-template-columns: 1fr; } }
     .hero-side-card { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(20px); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); padding: 1.8rem 1.5rem; display: flex; flex-direction: column; }
     .card-section-title { font-size: 1.05rem; font-weight: 800; color: #1D1D1F; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
@@ -22,13 +22,56 @@
     .event-item-time { font-size: 0.78rem; color: #86868B; display: flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem; }
     .apple-banner-card { background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(20px); border-radius: 28px !important; border: 1px solid rgba(255, 255, 255, 0.9) !important; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.05) !important; padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
     .banner-badge { display: inline-block; color: #BF4800; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; }
-    .banner-title { font-size: 2.8rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.8rem; }
+    .banner-title { font-size: clamp(2.05rem, 2.5vw, 2.6rem); white-space: nowrap; font-weight: 800; color: #1D1D1F; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.8rem; }
     .banner-subtitle { font-size: 1.15rem; color: #86868B; font-weight: 500; max-width: 680px; margin: 0 auto 1.2rem; line-height: 1.5; }
     .hero-gif-box { max-width: 580px; margin: 1rem auto 1.5rem; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: 2px solid rgba(255, 255, 255, 0.8); }
     .hero-gif-box img { width: 100%; height: auto; display: block; }
     .banner-actions { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; }
     .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.8rem; margin-top: 2rem; }
     .bento-card { background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(16px); border-radius: 24px !important; border: 1px solid rgba(255, 255, 255, 0.8) !important; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important; padding: 2rem; }
+    /* ===== 校园活动日历 ===== */
+    .events-card { justify-content: flex-start; }
+    .cal-wrap { position: relative; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
+    .cal-title { font-size: 0.95rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.01em; }
+    .cal-nav { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #E5E5E7; background: #fff; color: #6B111A; font-size: 1rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; padding: 0; }
+    .cal-nav:hover { background: #6B111A; color: #fff; border-color: #6B111A; }
+    .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+    .cal-week span { text-align: center; font-size: 0.68rem; color: #A1A1A6; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell { position: relative; height: 34px; border: none; background: transparent; border-radius: 10px; font-family: inherit; font-size: 0.82rem; font-weight: 600; color: #1D1D1F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: default; padding: 0; transition: all 0.18s; }
+    .cal-cell.other { color: #D2D2D7; }
+    .cal-cell.has { background: #FFF3EC; color: #BF4800; font-weight: 800; cursor: pointer; }
+    .cal-cell.has.club { background: #EEF5FF; color: #0066CC; }
+    .cal-cell.has:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(107, 17, 26, 0.12); }
+    .cal-cell.active { background: #6B111A !important; color: #fff !important; box-shadow: 0 6px 16px rgba(107, 17, 26, 0.25); }
+    .cal-cell.active .dot-news, .cal-cell.active .dot-club { background: #fff !important; }
+    .cal-cell.today span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .cal-dots { display: flex; gap: 2px; height: 4px; align-items: center; }
+    .cal-dots i { width: 4px; height: 4px; border-radius: 50%; display: block; }
+    .dot-news { background: #E8734A; }
+    .dot-club { background: #0071E3; }
+    .cal-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.7rem; padding-top: 0.65rem; border-top: 1px dashed rgba(0,0,0,0.07); }
+    .cal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.7rem; color: #86868B; }
+    .cal-legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .cal-count { font-size: 0.7rem; color: #86868B; font-weight: 600; }
+    .cal-pop { display: none; position: fixed; z-index: 9990; width: 252px; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.16); border: 1px solid rgba(0,0,0,0.06); padding: 0.55rem; }
+    .cal-pop-head { font-size: 0.72rem; color: #86868B; font-weight: 700; padding: 0.25rem 0.4rem 0.5rem; }
+    .cal-pop-item { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.45rem; border-radius: 10px; text-decoration: none; transition: background 0.18s; }
+    .cal-pop-item:hover { background: #F5F5F7; }
+    .cal-pop-tag { font-size: 0.64rem; font-weight: 800; padding: 0.1rem 0.35rem; border-radius: 5px; white-space: nowrap; }
+    .tag-news { background: #FFF3EC; color: #BF4800; }
+    .tag-club { background: #EEF5FF; color: #0066CC; }
+    .cal-pop-title { flex: 1; font-size: 0.8rem; font-weight: 700; color: #1D1D1F; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .cal-pop-go { font-size: 0.78rem; color: #BF4800; font-weight: 800; }
+    .cal-pop-more { font-size: 0.68rem; color: #A1A1A6; padding: 0.35rem 0.45rem 0.2rem; }
+    .cal-agenda-title { margin: 1.1rem 0 0.5rem; font-size: 0.72rem; font-weight: 800; color: #86868B; letter-spacing: 0.08em; }
+    .cal-agenda { display: flex; flex-direction: column; gap: 0.5rem; }
+    .cal-agenda-item { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; padding: 0.55rem 0.7rem; border-radius: 12px; background: #FAFAFC; border: 1px solid #EFEFF2; transition: all 0.2s; }
+    .cal-agenda-item:hover { background: #fff; border-color: #6B111A; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(107,17,26,0.08); }
+    .cal-agenda-date { font-size: 0.68rem; font-weight: 800; color: #BF4800; letter-spacing: 0.02em; }
+    .cal-agenda-title { margin: 0; font-size: 0.82rem; font-weight: 700; color: #1D1D1F; line-height: 1.35; letter-spacing: 0; }
+    .cal-empty { font-size: 0.78rem; color: #A1A1A6; line-height: 1.6; margin: 0; }
     .stat-number { font-size: 3.5rem; font-weight: 800; color: #1D1D1F; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.4rem; }
   </style>
 </head>
@@ -121,15 +164,33 @@
         </div>
       </div>
 
-      <!-- 右侧 Events 活动栏 -->
-      <div class="hero-side-card">
+      <!-- 右侧 校园活动日历（新闻 + 社团动态合并） -->
+      <div class="hero-side-card events-card">
         <div class="card-section-title">
           <span>📅 校园活动 Events</span>
-          <a href="/news.html" style="font-size: 0.82rem; color: #0066CC; text-decoration: none; font-weight: 600;">查看全部 →</a>
+          <a href="/news.html" style="font-size: 0.78rem; color: #0066CC; text-decoration: none; font-weight: 600;">查看全部 →</a>
         </div>
 
-        <div id="homeEventsList" style="flex: 1; overflow-y: auto;">
-          <p style="color: #86868B; font-size: 0.88rem; text-align: center; padding-top: 2rem;">加载活动列表中...</p>
+        <div id="calWrap" class="cal-wrap">
+          <div class="cal-head">
+            <button type="button" id="calPrev" class="cal-nav" aria-label="上个月">‹</button>
+            <div id="calTitle" class="cal-title">校园活动日历</div>
+            <button type="button" id="calNext" class="cal-nav" aria-label="下个月">›</button>
+          </div>
+          <div class="cal-week">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+          <div class="cal-foot">
+            <span class="cal-legend"><i class="dot-news"></i>新闻活动<i class="dot-club" style="margin-left:0.4rem;"></i>社团活动</span>
+            <span id="calMonthCount" class="cal-count">加载中…</span>
+          </div>
+          <div id="calPop" class="cal-pop"></div>
+        </div>
+
+        <div class="cal-agenda-title" id="calAgendaTitle">接下来 / UPCOMING</div>
+        <div id="calAgenda" class="cal-agenda">
+          <p class="cal-empty">正在加载活动排期…</p>
         </div>
       </div>
 
@@ -323,59 +384,6 @@
     }
     function closeSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) modal.style.display = 'none'; }
 
-    async function loadHomeEvents() {
-      const container = document.getElementById('homeEventsList');
-      if (!container) return;
-      try {
-        const response = await fetch('/api/news');
-        if (!response.ok) throw new Error('API fetch failed');
-        const allNews = await response.json();
-
-        const events = allNews.filter(item => {
-          if (!item) return false;
-          const cat = String(item.category || '').toLowerCase();
-          const catName = String(item.categoryName || '').toLowerCase();
-          return cat.includes('event') || cat.includes('活动') || catName.includes('event') || catName.includes('活动');
-        });
-
-        if (!events || events.length === 0) {
-          container.innerHTML = `
-            <div style="text-align: center; padding: 3rem 1rem; color: #86868B; font-size: 0.88rem;">
-              <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
-              <p>暂无近期活动发布</p>
-              <span style="font-size: 0.78rem; color: #A1A1A6; margin-top: 0.3rem; display: block;">宣传部发布活动后将在此自动展出</span>
-            </div>
-          `;
-          return;
-        }
-
-        let html = '';
-        events.slice(0, 4).forEach(event => {
-          html += `
-            <div class="event-item-card" onclick="location.href='/news.html?id=${event.id || ''}'">
-              <span class="event-item-tag">📅 ${event.categoryName || event.category || '校园活动'}</span>
-              <div class="event-item-title">${event.title || '无标题'}</div>
-              <div class="event-item-time">
-                <span>🕒 ${event.date || '最新发布'}</span>
-                <span style="margin-left: auto; color:#0066CC; font-weight:600;">查看详情 →</span>
-              </div>
-            </div>
-          `;
-        });
-        container.innerHTML = html;
-
-      } catch (err) {
-        console.error('加载活动出现问题:', err);
-        container.innerHTML = `
-          <div style="text-align: center; padding: 3rem 1rem; color: #86868B; font-size: 0.88rem;">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
-            <p>暂无近期活动发布</p>
-          </div>
-        `;
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', loadHomeEvents);
   </script>
 <script>
   // 环境提示：本机测试站与线上正式站数据不互通，避免发帖后到另一个地址的后台找不到
@@ -389,6 +397,7 @@
     }
   })();
 </script>
+  <script src="/js/event-calendar.js" defer></script>
   <script src="/js/spotlight.js" defer></script>
 </body>
 </html>
