@@ -130,7 +130,7 @@
         <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
       </div>
       <div class="brand-titles">
-        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-en">HUAAI PREPARATORY ACADEMY</span>
         <span class="brand-title-zh">华爱融合学院高中部学生会</span>
       </div>
     </a>
@@ -138,17 +138,17 @@
     <!-- 动态岛 -->
     <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
       <div class="island-dot"></div>
-      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
-      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+      <span data-zh id="clubCountLive">HPA 实时: 正在统计社团… · 按 ⌘K 搜索</span>
+      <span data-en id="clubCountLiveEn">HPA Live · Press ⌘K</span>
     </div>
 
    <ul class="nav-links">
   <li><a href="/"><span data-zh>首页</span><span data-en>Home</span></a></li>
   <li><a href="/student-council.html" class="active"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
   <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
-  <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>🔥 Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
   <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
   <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+  <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>💬 交流空间</span><span data-en>Community</span></a></li>
 </ul>
 
     <div class="nav-controls">
@@ -256,15 +256,8 @@
   <!-- 聚光灯搜索弹窗 -->
   <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
     <div class="spotlight-box">
-      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索社团、部门或提交提案... (Esc 退出)" autofocus>
-      <div style="padding: 1.5rem; color: #86868B; font-size: 0.9rem;">
-        <p style="margin-bottom: 0.6rem; font-weight: 700; color: #1D1D1F;">快捷导航：</p>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <span style="background: #E8E8ED; padding: 0.35rem 0.8rem; border-radius: 8px; cursor: pointer; color: #1D1D1F; font-weight: 600;" onclick="location.href='/clubs.html?id=volunteer'">🤝 志愿者协会</span>
-          <span style="background: #E8E8ED; padding: 0.35rem 0.8rem; border-radius: 8px; cursor: pointer; color: #1D1D1F; font-weight: 600;" onclick="location.href='/student-council.html'">🏛️ 主席团与部门</span>
-          <span style="background: #E8E8ED; padding: 0.35rem 0.8rem; border-radius: 8px; cursor: pointer; color: #1D1D1F; font-weight: 600;" onclick="location.href='/feedback.html'">📮 提交提案声音</span>
-        </div>
-      </div>
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索社团、新闻、部门、提案…（⌘K 唤起 / Esc 退出）" autofocus>
+      <div id="searchResultsList" style="padding:1.2rem 1.5rem;"></div>
     </div>
   </div>
 
@@ -296,7 +289,7 @@
   </div>
 
   <footer class="footer">
-    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+    <p>© 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会</p>
   </footer>
 
   <script>
@@ -337,6 +330,7 @@
       document.getElementById('spotlightModal').style.display = 'none';
     }
   </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>
 

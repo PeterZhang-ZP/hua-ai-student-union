@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>华爱融合学院高中部学生会 | HUA AI High School Student Union</title>
+  <title>华爱融合学院高中部学生会 | HUAAI Preparatory Academy</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,14 +36,14 @@
 
   <div class="top-accent-line"></div>
 
-  <!-- 顶部导航栏：已完美加入 Peter的秘密基地 -->
+  <!-- 顶部导航栏：已完美加入 交流空间 -->
   <nav class="navbar">
     <a href="/" class="navbar-brand">
       <div style="height: 38px; width: 38px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
         <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
       </div>
       <div class="brand-titles">
-        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-en">HUAAI PREPARATORY ACADEMY</span>
         <span class="brand-title-zh">华爱融合学院高中部学生会</span>
       </div>
     </a>
@@ -51,16 +51,16 @@
     <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
       <div class="island-dot"></div>
       <span data-zh id="clubCountLive">HPA 实时: 正在统计社团… · 按 ⌘K 搜索</span>
-      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+      <span data-en id="clubCountLiveEn">HPA Live · Press ⌘K</span>
     </div>
 
     <ul class="nav-links">
       <li><a href="/" class="active"><span data-zh>首页</span><span data-en>Home</span></a></li>
       <li><a href="/student-council.html"><span data-zh>学生会架构</span><span data-en>Structure</span></a></li>
       <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
-      <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>🔥 Peter的秘密基地</span><span data-en>Peter's Base</span></a></li>
       <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
       <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+      <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>💬 交流空间</span><span data-en>Community</span></a></li>
     </ul>
 
     <div class="nav-controls">
@@ -101,7 +101,7 @@
           </h1>
           <p class="banner-subtitle">
             <span data-zh>华爱融合学院高中部学生会官方平台 —— 为领袖人才奠基 Inspiring future leaders。</span>
-            <span data-en>The official portal of HUA AI High School Student Union.</span>
+            <span data-en>The official portal of HUAAI Preparatory Academy.</span>
           </p>
         </div>
 
@@ -115,8 +115,8 @@
             <span data-en>Meet the Council →</span>
           </a>
           <a href="/community.html" class="btn-primary" style="background: #FFF5F0; color: #BF4800; border: 1px solid #FFD8C2;">
-            <span data-zh>🔥 进入 Peter的秘密基地</span>
-            <span data-en>Peter's Secret Base</span>
+            <span data-zh>🔥 进入交流空间</span>
+            <span data-en>Community Space</span>
           </a>
         </div>
       </div>
@@ -137,36 +137,36 @@
 
     <div class="bento-grid">
       <div class="bento-card">
-        <div class="stat-number">23+</div>
+        <div class="stat-number" id="statClubsNum">—</div>
         <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">活跃学生社团与组织</div>
-        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">包含 MUN 模拟联合国、志愿者协会及 ASU 学术社团。</p>
+        <p id="statClubsNote" style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">正在统计社团数量…</p>
       </div>
       <div class="bento-card">
-        <div class="stat-number">15+</div>
-        <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">本学年大型校园活动</div>
-        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">从艺术节、体育周到国际志愿者服务，精彩不停。</p>
+        <div class="stat-number" id="statEventsNum">—</div>
+        <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">校园活动与官方快讯</div>
+        <p id="statEventsNote" style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">全部来自新闻网与社团动态的真实发布记录。</p>
       </div>
       <div class="bento-card">
-        <div class="stat-number">100%</div>
+        <div class="stat-number" id="statRateNum">—</div>
         <div style="font-size:1.05rem; font-weight:700; color:#1D1D1F;">提案与反馈回应率</div>
-        <p style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">学生声音直接打通校领导层与各部门，倾听每一份建议。</p>
+        <p id="statRateNote" style="margin-top: 0.6rem; color: #86868B; font-size: 0.88rem;">学生声音直接打通校领导层与各部门，倾听每一份建议。</p>
       </div>
     </div>
   </main>
 
   <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
     <div class="spotlight-box">
-      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、Peter的秘密基地、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索社团、新闻、部门、提案…（⌘K 唤起 / Esc 退出）" autofocus oninput="handleSearch(this.value)">
       <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
         <p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>
       </div>
     </div>
   </div>
 
-  <div class="hpa-mascot-widget" onclick="location.href='/community.html'" title="点击进入 Peter的秘密基地">
+  <div class="hpa-mascot-widget" onclick="location.href='/community.html'" title="点击进入交流空间">
     <div class="mascot-bubble">
-      <span data-zh>来 Peter的秘密基地 一起吐槽交流吧 🐻</span>
-      <span data-en>Welcome to Peter's Secret Base! 🐻</span>
+      <span data-zh>来交流空间一起吐槽交流吧 🐻</span>
+      <span data-en>Drop by the Community Space! 🐻</span>
     </div>
     <div class="mascot-bear-avatar">
       <svg width="54" height="54" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -190,7 +190,7 @@
   </div>
 
   <footer class="footer">
-    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+    <p>© 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会</p>
   </footer>
 
   <script>
@@ -207,7 +207,7 @@
     (function initLang() { switchLanguage(localStorage.getItem('site_lang') || 'zh'); })();
 
     var searchDatabase = [
-      { title: "Peter的秘密基地 (Secret Base)", url: "/community.html", category: "社区" },
+      { title: "交流空间 (Community)", url: "/community.html", category: "社区" },
       { title: "主席团 (Executive Committee)", url: "/dept-executive.html", category: "部门" },
       { title: "宣传部 (Media & PR)", url: "/dept-media.html", category: "部门" },
       { title: "组织部 (Organization)", url: "/dept-organization.html", category: "部门" },
@@ -231,6 +231,53 @@
         const counter = document.getElementById('clubCountLive');
         if (counter) counter.textContent = `HPA 实时: ${clubs.length} 个社团已就绪 · 按 ⌘K 搜索`;
       } catch (err) { /* 忽略，搜索仍可用 */ }
+    })();
+
+    // 首页数据卡：全部走真实统计接口，社团数量随后台增删自动变化
+    (async function loadHomeStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) throw new Error('stats unavailable');
+        const st = await res.json();
+
+        const numClubs = document.getElementById('statClubsNum');
+        const noteClubs = document.getElementById('statClubsNote');
+        const numEvents = document.getElementById('statEventsNum');
+        const noteEvents = document.getElementById('statEventsNote');
+        const numRate = document.getElementById('statRateNum');
+        const noteRate = document.getElementById('statRateNote');
+
+        if (numClubs) numClubs.textContent = String(st.clubs);
+        if (noteClubs) {
+          noteClubs.textContent = st.clubs
+            ? `共 ${st.clubSections} 个分区，包含 MUN 模拟联合国、志愿者协会及 ASU 学术社团。`
+            : '社团资料正在录入。';
+        }
+
+        const total = (st.news || 0) + (st.clubArticles || 0);
+        if (numEvents) numEvents.textContent = total > 0 ? String(total) : '—';
+        if (noteEvents) {
+          noteEvents.textContent = total > 0
+            ? `新闻 ${st.news} 条 · 社团动态 ${st.clubArticles} 条，持续更新中。`
+            : '新闻与社团动态发布后会自动统计。';
+        }
+
+        if (numRate) {
+          numRate.textContent = st.proposals
+            ? `${st.answeredRate}%`
+            : '100%';
+          if (noteRate) {
+            noteRate.textContent = st.proposals
+              ? `${st.proposals} 份提案中 ${st.answered} 份已答复，其余正在处理。`
+              : '暂无待答复提案，欢迎随时提交。';
+          }
+        }
+      } catch (err) {
+        ['statClubsNum', 'statEventsNum', 'statRateNum'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+      }
     })();
 
     function handleSearch(keyword) {
@@ -342,5 +389,6 @@
     }
   })();
 </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>

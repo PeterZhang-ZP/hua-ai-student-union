@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peter的秘密基地 - 专属管理控制台</title>
+    <title>专属管理控制台 | 华爱融合学院高中部学生会</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -36,8 +36,8 @@
         </div>
         <nav class="flex items-center space-x-6 text-sm font-medium text-slate-600">
             <a href="index.html" class="hover:text-blue-600 transition">返回前台首页</a>
-            <a href="community.html" class="hover:text-blue-600 transition">Peter的秘密基地</a>
-            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold">🔒 秘密基地专属后台</span>
+            <a href="community.html" class="hover:text-blue-600 transition">交流空间</a>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold">🔒 专属管理控制台</span>
             <button onclick="peterLogout()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-medium transition">退出登录</button>
         </nav>
     </header>
@@ -46,7 +46,7 @@
     <div id="peterLoginOverlay" style="display:flex; position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; z-index:999; padding:1.5rem;">
         <div class="glass-panel rounded-3xl p-8 shadow-2xl border border-white/40" style="max-width:420px; width:100%; text-align:center;">
             <div class="mx-auto mb-4 flex items-center justify-center rounded-2xl bg-amber-100 text-amber-700" style="width:52px;height:52px;font-size:1.5rem;">🐻</div>
-            <h2 class="text-lg font-bold text-slate-800 mb-1">秘密基地后台登录</h2>
+            <h2 class="text-lg font-bold text-slate-800 mb-1">管理控制台登录</h2>
             <p class="text-xs text-slate-500 mb-6">仅限总管理员（super）账号进入</p>
             <form onsubmit="handlePeterLogin(event)" class="space-y-3">
                 <input type="password" id="peterPass" placeholder="请输入总管理员密码" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500 bg-white/90">
@@ -60,8 +60,8 @@
         <!-- 头部标题横幅 -->
         <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80 flex justify-between items-center bg-gradient-to-r from-slate-900 to-slate-800 text-white">
             <div>
-                <p class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-1">Peter's Secret Base Console</p>
-                <h1 class="text-2xl font-black">Peter的秘密基地 · 专属管理控制台</h1>
+                <p class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-1">Super Admin Console</p>
+                <h1 class="text-2xl font-black">管理控制台</h1>
             </div>
             <div class="text-right bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-md border border-white/10">
                 <p class="text-xs text-slate-300">COMMANDER</p>
@@ -76,7 +76,7 @@
                     <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                         🚀 社区投稿实时审核队列
                     </h2>
-                    <p class="text-xs text-slate-500 mt-1">管理同学们在秘密基地提交的所有匿名吐槽、建议与互动，一键审核通过或拒绝。</p>
+                    <p class="text-xs text-slate-500 mt-1">管理同学们在交流空间提交的所有匿名吐槽、建议与互动，一键审核通过或拒绝。</p>
                 </div>
                 <button onclick="loadCommunityPosts()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
                     🔄 刷新列表
@@ -287,7 +287,7 @@
     </div>
 
     <footer class="text-center py-8 text-xs text-slate-500 font-medium">
-        © 2026 HUA AI High School Student Union. All rights reserved.
+        © 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会
     </footer>
 
     <script>
@@ -774,5 +774,6 @@
     }
   })();
 </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>

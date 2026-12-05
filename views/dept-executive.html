@@ -52,15 +52,15 @@
         <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
       </div>
       <div class="brand-titles">
-        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-en">HUAAI PREPARATORY ACADEMY</span>
         <span class="brand-title-zh">华爱融合学院高中部学生会</span>
       </div>
     </a>
 
     <div class="dynamic-island" onclick="openSpotlight()" title="点击快捷搜索">
       <div class="island-dot"></div>
-      <span data-zh>HPA 实时: 23 个社团已就绪 · 按 ⌘K 搜索</span>
-      <span data-en>HPA Live: 23 Clubs Ready · Press ⌘K</span>
+      <span data-zh id="clubCountLive">HPA 实时: 正在统计社团… · 按 ⌘K 搜索</span>
+      <span data-en id="clubCountLiveEn">HPA Live · Press ⌘K</span>
     </div>
 
     <ul class="nav-links">
@@ -69,6 +69,7 @@
       <li><a href="/news.html"><span data-zh>新闻网</span><span data-en>News Portal</span></a></li>
       <li><a href="/clubs.html"><span data-zh>社团天地</span><span data-en>Clubs</span></a></li>
       <li><a href="/feedback.html"><span data-zh>声音与提案</span><span data-en>Student Voice</span></a></li>
+      <li><a href="/community.html" style="color: #BF4800; font-weight: 800;"><span data-zh>💬 交流空间</span><span data-en>Community</span></a></li>
     </ul>
 
     <div class="nav-controls">
@@ -135,14 +136,14 @@
 
   <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
     <div class="spotlight-box">
-      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、部门、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索社团、新闻、部门、提案…（⌘K 唤起 / Esc 退出）" autofocus oninput="handleSearch(this.value)">
       <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">
         <p style="color: #86868B; font-size: 0.88rem;">输入关键词直接搜索...</p>
       </div>
     </div>
   </div>
 
-  <footer class="footer"><p>© 2026 HUA AI High School Student Union. All rights reserved.</p></footer>
+  <footer class="footer"><p>© 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会</p></footer>
 
   <script>
     function switchLanguage(lang) {
@@ -200,5 +201,6 @@
     }
     function closeSpotlight() { const modal = document.getElementById('spotlightModal'); if (modal) modal.style.display = 'none'; }
   </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>

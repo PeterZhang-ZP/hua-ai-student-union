@@ -107,7 +107,7 @@
         <img src="/images/logo.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/logo.jpg';">
       </div>
       <div class="brand-titles">
-        <span class="brand-title-en">HUA AI HIGH SCHOOL STUDENT UNION</span>
+        <span class="brand-title-en">HUAAI PREPARATORY ACADEMY</span>
         <span class="brand-title-zh">华爱融合学院高中部学生会</span>
       </div>
     </a>
@@ -117,6 +117,7 @@
       <li><a href="/news.html">News & Events</a></li>
       <li><a href="/clubs.html">Clubs & Societies</a></li>
       <li><a href="/feedback.html" class="active">Student Voice</a></li>
+      <li><a href="/community.html" style="color: #BF4800; font-weight: 800;">Community</a></li>
     </ul>
   </nav>
 
@@ -171,7 +172,7 @@
   </main>
 
   <footer class="footer">
-    <p>© 2026 HUA AI High School Student Union. All rights reserved.</p>
+    <p>© 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会</p>
   </footer>
 
   <script>
@@ -275,6 +276,7 @@
     }
   })();
 </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>
 
@@ -282,7 +284,7 @@
   <div id="spotlightModal" class="spotlight-modal" onclick="if(event.target===this)closeSpotlight()">
     <div class="spotlight-box">
       <!-- 实时监听输入触发 handleSearch -->
-      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索全站俱乐部、部门、新闻... (Esc 退出)" autofocus oninput="handleSearch(this.value)">
+      <input type="text" id="spotlightInput" class="spotlight-input" placeholder="🔍 搜索社团、新闻、部门、提案…（⌘K 唤起 / Esc 退出）" autofocus oninput="handleSearch(this.value)">
       
       <!-- 搜索结果动态挂载容器 -->
       <div id="searchResultsList" style="padding: 1.2rem 1.5rem;">

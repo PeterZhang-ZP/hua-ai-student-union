@@ -767,19 +767,68 @@ app.delete('/api/admin/club-articles/:id', requireAuth('super'), (req, res) => {
   res.json({ success: true });
 });
 
+
+// ==================== 6. 无 .html 后缀的友好地址 ====================
+// 让 /news-admin、/club-admin 这类地址也能直接打开，避免手输漏掉 .html 变成 404
+const PAGE_ALIASES = {
+  index: 'index.html',
+  home: 'index.html',
+  clubs: 'clubs.html',
+  news: 'news.html',
+  'news-admin': 'news-admin.html',
+  'publish-news': 'publish-news.html',
+  community: 'community.html',
+  feedback: 'feedback.html',
+  'student-council': 'student-council.html',
+  'student-view': 'student-view.html',
+  admin: 'admin.html',
+  'peter-admin': 'peter-admin.html',
+  'club-admin': 'club-admin.html',
+  'club-detail': 'club-detail.html',
+  'club-article': 'club-article.html'
+};
+
+Object.keys(PAGE_ALIASES).forEach((alias) => {
+  app.get(`/${alias}`, (req, res) => {
+    // 带上原有查询串，方便 /club-detail?id=mun 这类深链
+    const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    res.redirect(301, `/${PAGE_ALIASES[alias]}${qs}`);
+  });
+});
+
+
+// 首页数据卡：公开统计（不含任何个人信息）
+app.get('/api/stats', (req, res) => {
+  const clubs = readJSONFile('clubs.json');
+  const news = readJSONFile('news.json');
+  const articles = readJSONFile('clubArticles.json').filter((a) => a.status === 'approved');
+  const proposals = readJSONFile('proposals.json');
+  const answered = proposals.filter((p) => p.feedback && String(p.feedback).trim()).length;
+  res.json({
+    clubs: clubs.length,
+    clubSections: new Set(clubs.map((c) => c.section).filter(Boolean)).size,
+    news: news.length,
+    clubArticles: articles.length,
+    proposals: proposals.length,
+    answered,
+    answeredRate: proposals.length ? Math.round((answered / proposals.length) * 100) : null
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`\n============================================================`);
   console.log(`🚀 HPA 学生会系统已完美运行: http://localhost:${PORT}`);
   console.log(`============================================================`);
   console.log(`📌 核心网战与后台地址清单:`);
   console.log(`  > 🏠 首页大厅:             http://localhost:${PORT}/`);
-  console.log(`  > 🔥 Peter的秘密基地:       http://localhost:${PORT}/community.html`);
+  console.log(`  > 💬 交流空间:             http://localhost:${PORT}/community.html`);
   console.log(`  > 🐻 Peter专属控制台后台:   http://localhost:${PORT}/peter-admin.html`);
   console.log(`  > 🏛️ 学生会架构:           http://localhost:${PORT}/student-council.html`);
   console.log(`  > 📰 全校新闻网:           http://localhost:${PORT}/news.html`);
   console.log(`  > 🎯 社团天地:             http://localhost:${PORT}/clubs.html`);
   console.log(`  > 💡 声音与提案:           http://localhost:${PORT}/feedback.html`);
   console.log(`  > 🔒 班主任工单后台:       http://localhost:${PORT}/admin.html`);
-  console.log(`  > 📢 宣传部发布后台:       http://localhost:${PORT}/publish-news.html`);
+  console.log(`  > 📢 宣传部发布后台:       http://localhost:${PORT}/news-admin.html`);
+  console.log(`  > 🏫 社团负责人后台:       http://localhost:${PORT}/club-admin.html`);
   console.log(`============================================================\n`);
 });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peter的秘密基地 - 华爱融合学院高中部学生会</title>
+    <title>交流空间 - 华爱融合学院高中部学生会</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -33,13 +33,16 @@
     <!-- 顶部导航栏 -->
     <header class="glass-panel border-b border-slate-200/60 sticky top-0 z-50 py-3.5 px-8 flex justify-between items-center shadow-sm">
         <div class="flex items-center space-x-3">
-            <span class="font-bold text-slate-800 text-base">华爱融合学院高中部学生会</span>
+            <a href="/index.html" class="flex flex-col leading-tight">
+                <span class="text-[10px] font-bold tracking-[0.18em] text-rose-900/80">HUAAI PREPARATORY ACADEMY</span>
+                <span class="font-bold text-slate-800 text-base">华爱融合学院高中部学生会</span>
+            </a>
         </div>
         <nav class="flex items-center space-x-8 text-sm font-medium text-slate-600">
             <a href="index.html" class="hover:text-blue-600 transition">首页</a>
             <a href="news.html" class="hover:text-blue-600 transition">新闻网</a>
-            <a href="community.html" class="text-amber-600 font-bold">🔥 Peter的秘密基地</a>
             <a href="/feedback.html" class="hover:text-blue-600 transition">声音与提案</a>
+            <a href="community.html" class="text-amber-600 font-bold">💬 交流空间</a>
         </nav>
     </header>
 
@@ -47,23 +50,23 @@
         <!-- 发布框区域 -->
         <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80 mb-10">
             <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                ✍️ 在 Peter的秘密基地 发布动态
+                ✍️ 在交流空间发布动态
             </h2>
             <form id="community-form" class="space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                     <input type="text" id="post-author" placeholder="署名 / 昵称（留空则为匿名）" class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 focus:bg-white transition">
                     <select id="post-category" class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 focus:bg-white transition">
                         <option value="秘密吐槽">🔥 秘密吐槽</option>
-                        <option value="基地交流">🎉 基地交流</option>
+                        <option value="交流分享">🎉 交流分享</option>
                         <option value="校园建议">💡 校园建议</option>
                     </select>
                 </div>
-                <input type="text" id="post-title" placeholder="帖子标题（例如：给秘密基地提个小建议...）" required class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 focus:bg-white transition">
+                <input type="text" id="post-title" placeholder="帖子标题（例如：给交流空间提个小建议...）" required class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 focus:bg-white transition">
                 <textarea id="post-content" rows="3" placeholder="分享你的想法或校园新鲜事..." required class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 focus:bg-white transition"></textarea>
                 <div class="flex justify-between items-center pt-2">
                     <p class="text-xs text-slate-500">* 提交后将直达 Peter 后台审核，通过后公开展示</p>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-xl text-sm transition shadow-md shadow-blue-500/20">
-                        发布到基地 →
+                        发布到交流空间 →
                     </button>
                 </div>
             </form>
@@ -72,7 +75,7 @@
         <!-- 精选动态列表区 -->
         <div class="space-y-6">
             <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-4">
-                📌 秘密基地精选动态
+                📌 交流空间精选动态
             </h3>
             <div id="posts-container" class="space-y-4">
                 <div class="glass-panel rounded-2xl p-8 text-center text-slate-500">正在获取社区动态...</div>
@@ -81,7 +84,7 @@
     </main>
 
     <footer class="text-center py-8 text-xs text-slate-500 font-medium">
-        © 2026 HUA AI High School Student Union. All rights reserved.
+        © 2026 HUAAI Preparatory Academy · 华爱融合学院高中部学生会
     </footer>
 
     <script>
@@ -180,5 +183,6 @@
     }
   })();
 </script>
+  <script src="/js/spotlight.js" defer></script>
 </body>
 </html>
