@@ -110,7 +110,14 @@
       agenda.innerHTML = '<p class="cal-empty">还没有活动排期。宣传部或社团发文时填上「活动举办日期」，就会自动高亮到日历上。</p>';
       return;
     }
-    agenda.innerHTML = events.map(agendaItem).join('');
+    // 未选日期时：先列还没结束的活动（按时间正序），已结束的活动排在后面（倒序）
+    const ordered = events.slice().sort((a, b) => {
+      const ap = a.date < todayStr;
+      const bp = b.date < todayStr;
+      if (ap !== bp) return ap ? 1 : -1;
+      return ap ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
+    });
+    agenda.innerHTML = ordered.map(agendaItem).join('');
   }
 
   function closePop() {
