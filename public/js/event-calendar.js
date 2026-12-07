@@ -71,28 +71,46 @@
     const count = document.getElementById('calMonthCount');
     if (count) count.textContent = monthCount ? `本月 ${monthCount} 场活动` : '本月暂无活动';
 
+    renderAgenda();
+  }
+
+  const byTime = (a, b) => String(a.time || '').localeCompare(String(b.time || ''));
+
+  function agendaItem(e) {
+    const past = e.date < todayStr ? ' is-past' : '';
+    const d = parse(e.date);
+    const label = `${d.getMonth() + 1}/${d.getDate()}${e.time ? ` ${esc(e.time)}` : ''}`;
+    return `<a class="cal-agenda-item${past}" href="${e.url}">
+        <span class="cal-agenda-date">${label}</span>
+        <span class="cal-agenda-title">${e.source === 'club' ? esc(e.emoji || '🎯') : '📰'} ${esc(e.title)}</span>
+      </a>`;
+  }
+
+  function renderAgenda() {
     const agenda = document.getElementById('calAgenda');
-    const agendaTitle = document.getElementById('calAgendaTitle');
-    if (agenda) {
-      const monthKey = `${y}-${pad(m + 1)}`;
-      const monthList = events.filter((e) => e.date.slice(0, 7) === monthKey).slice(0, 5);
-      const usedTitle = monthList.length ? `${m + 1} 月活动 / THIS MONTH` : '接下来 / UPCOMING';
-      if (agendaTitle) agendaTitle.textContent = usedTitle;
+    const title = document.getElementById('calAgendaTitle');
+    const reset = document.getElementById('calAgendaReset');
+    if (!agenda) return;
 
-      const list = monthList.length
-        ? monthList
-        : events.filter((e) => e.date >= todayStr).slice(0, 3);
-
-      if (list.length) {
-        agenda.innerHTML = list.map((e) => `
-          <a class="cal-agenda-item" href="${e.url}">
-            <span class="cal-agenda-date">${e.date.slice(5).replace('-', '/')}${e.time ? ` ${esc(e.time)}` : ''}</span>
-            <span class="cal-agenda-title">${e.source === 'club' ? esc(e.emoji || '🎯') : '📰'} ${esc(e.title)}</span>
-          </a>`).join('');
-      } else {
-        agenda.innerHTML = '<p class="cal-empty">这个月还没有排期，发布活动时会自动出现在日历上。</p>';
+    if (selectedDate) {
+      const list = events.filter((e) => e.date === selectedDate).sort(byTime);
+      if (title) {
+        const d = parse(selectedDate);
+        title.textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${list.length} 场活动`;
       }
+      if (reset) reset.style.display = 'inline-block';
+      agenda.innerHTML = list.map(agendaItem).join('');
+      agenda.scrollTop = 0;
+      return;
     }
+
+    if (reset) reset.style.display = 'none';
+    if (title) title.textContent = events.length ? `全部活动 / ALL · ${events.length} 场` : '全部活动 / ALL';
+    if (!events.length) {
+      agenda.innerHTML = '<p class="cal-empty">还没有活动排期。宣传部或社团发文时填上「活动举办日期」，就会自动高亮到日历上。</p>';
+      return;
+    }
+    agenda.innerHTML = events.map(agendaItem).join('');
   }
 
   function closePop() {
@@ -116,7 +134,7 @@
       <div class="cal-pop-head">${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${WEEK[d.getDay()]} · ${list.length} 场</div>
       ${list.slice(0, 4).map((e) => `
         <a class="cal-pop-item" href="${e.url}" title="点击进入活动详情">
-          <span class="cal-pop-tag ${e.source === 'club' ? 'tag-club' : 'tag-news'}">${e.source === 'club' ? esc(e.clubName || '社团') : '新闻'}</span>
+          <span class="cal-pop-tag ${e.source === 'club' ? 'tag-club' : 'tag-news'}">${e.source === 'club' ? esc(String(e.clubName || '社团').split(/[\s(（]/)[0].slice(0, 6)) : '新闻'}</span>
           <span class="cal-pop-title">${esc(e.title)}</span>
           <span class="cal-pop-go">→</span>
         </a>`).join('')}
@@ -128,8 +146,12 @@
     const place = () => {
       const cellRect = cell.getBoundingClientRect();
       const popRect = pop.getBoundingClientRect();
+      const card = document.querySelector('.events-card');
+      const cardRect = card ? card.getBoundingClientRect() : null;
       let left = cellRect.left + cellRect.width / 2 - popRect.width / 2;
-      left = Math.max(8, Math.min(left, window.innerWidth - popRect.width - 8));
+      const minLeft = cardRect ? cardRect.left + 10 : 8;
+      const maxLeft = cardRect ? cardRect.right - popRect.width - 10 : window.innerWidth - popRect.width - 8;
+      left = Math.max(minLeft, Math.min(left, maxLeft));
       let top = cellRect.bottom + 8;
       if (top + popRect.height > window.innerHeight - 8) {
         top = Math.max(8, cellRect.top - popRect.height - 8);
@@ -183,6 +205,12 @@
     });
     window.addEventListener('scroll', () => { if (activeCell) closePop(); }, true);
   }
+
+  window.__hpaCalendarReset = () => {
+    selectedDate = '';
+    closePop();
+    renderGrid();
+  };
 
   async function init() {
     if (!document.getElementById('calGrid')) return;

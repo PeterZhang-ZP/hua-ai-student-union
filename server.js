@@ -271,6 +271,44 @@ const upload = multer({
   }
 });
 
+// 社团动态：允许图片与短视频
+const clubUpload = multer({
+  storage,
+  limits: { fileSize: 80 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!/^(image|video)\//.test(file.mimetype)) {
+      return cb(new Error('只允许上传图片或视频文件'));
+    }
+    cb(null, true);
+  }
+});
+
+// 富文本白名单清洗：保留加粗 / 斜体 / 下划线 / 高亮 / 段落 / 列表，其余标签与属性全部丢弃
+function sanitizeRich(input) {
+  let s = String(input || '');
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  const allowed = new Set(['b', 'strong', 'i', 'em', 'u', 'mark', 'br', 'p', 'div', 'ul', 'ol', 'li', 'span', 'h3', 'h4']);
+  s = s.replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (m, rawTag, attrs) => {
+    const tag = String(rawTag).toLowerCase();
+    const closing = m.startsWith('</');
+    if (!allowed.has(tag)) return '';
+    if (closing) return `</${tag}>`;
+    if (tag === 'br') return '<br>';
+    if (tag === 'span') {
+      const styleMatch = attrs.match(/style\s*=\s*"([^"]*)"/i) || attrs.match(/style\s*=\s*'([^']*)'/i);
+      if (!styleMatch) return '<span>';
+      const safe = styleMatch[1]
+        .split(';')
+        .map((d) => d.trim())
+        .filter((d) => /^(background(-color)?|color|font-weight)\s*:/i.test(d))
+        .filter((d) => !/url\(|expression|javascript:/i.test(d));
+      return safe.length ? `<span style="${safe.join(';')}">` : '<span>';
+    }
+    return `<${tag}>`;
+  });
+  return s.trim();
+}
+
 // ==================== 1. 学生提案与工单系统接口 ====================
 
 // 获取提案列表：按登录身份自动收窄范围（学生只能看本班，班主任看本班，super 全看）
@@ -523,9 +561,10 @@ app.get('/api/news', (req, res) => {
 // 只接受 YYYY-MM-DD，其它一律当空
 function normalizeDate(value) {
   const v = String(value || '').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
-  const d = new Date(`${v}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? '' : v;
+  const m = v.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!m) return '';
+  const d = new Date(`${m[1]}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? '' : m[1];
 }
 
 // 首页活动日历：新闻 + 已通过的社团动态，合并成一份活动清单
@@ -706,6 +745,35 @@ app.delete('/api/clubs/:id', requireAuth('super'), (req, res) => {
 });
 
 
+// 社团负责人：上传动态配图 / 短视频，返回可引用的地址
+app.post('/api/club/upload', requireAuth('club'), (req, res) => {
+  clubUpload.array('media', 4)(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message || '上传失败' });
+    }
+    const files = (req.files || []).map((f) => ({
+      url: `/uploads/${f.filename}`,
+      type: /^video\//.test(f.mimetype) ? 'video' : 'image',
+      name: f.originalname
+    }));
+    if (!files.length) return res.status(400).json({ success: false, message: '没有收到文件' });
+    res.json({ success: true, files });
+  });
+});
+
+// 校验前端传回的媒体列表，只接受本站 /uploads 下的相对地址
+function normalizeMedia(input) {
+  let list = input;
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch (e) { list = []; }
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((m) => m && typeof m.url === 'string' && /^\/uploads\/[\w.-]+$/.test(m.url))
+    .slice(0, 4)
+    .map((m) => ({ url: m.url, type: m.type === 'video' ? 'video' : 'image' }));
+}
+
 // ==================== 5. 社团动态（文章）接口 ====================
 
 // 公开：某个社团已审核通过的文章
@@ -737,7 +805,7 @@ app.get('/api/club/articles', requireAuth('club'), (req, res) => {
 app.post('/api/club/articles', requireAuth('club'), (req, res) => {
   const body = req.body || {};
   const title = String(body.title || '').trim();
-  const content = String(body.content || '').trim();
+  const content = sanitizeRich(body.content || '');
   if (!title || !content) {
     return res.status(400).json({ success: false, message: '标题和正文都不能为空' });
   }
@@ -747,6 +815,7 @@ app.post('/api/club/articles', requireAuth('club'), (req, res) => {
     clubId: req.session.clubId,
     title: title.slice(0, 120),
     content: content.slice(0, 8000),
+    media: normalizeMedia(body.media),
     author: String(body.author || '社团负责人').slice(0, 40),
     status: 'pending',
     feedback: '',
@@ -775,7 +844,10 @@ app.put('/api/club/articles/:id', requireAuth('club'), (req, res) => {
   const updated = {
     ...target,
     title: typeof body.title === 'string' && body.title.trim() ? body.title.slice(0, 120) : target.title,
-    content: typeof body.content === 'string' && body.content.trim() ? body.content.slice(0, 8000) : target.content,
+    content: typeof body.content === 'string' && body.content.trim()
+      ? sanitizeRich(body.content).slice(0, 8000)
+      : target.content,
+    media: body.media !== undefined ? normalizeMedia(body.media) : target.media || [],
     status: 'pending',
     feedback: '',
     date: nowString()

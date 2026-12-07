@@ -481,6 +481,12 @@
         }
 
 
+        function stripTags(html) {
+            const d = document.createElement('div');
+            d.innerHTML = String(html || '');
+            return d.textContent || '';
+        }
+
         // ==================== 社团动态审核 ====================
         let clubCache = [];
 
@@ -524,7 +530,16 @@
                             </td>
                             <td class="py-4 px-4 max-w-sm">
                                 <p class="font-bold text-slate-800 truncate">${a.title || ''}</p>
-                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${(a.content || '').slice(0, 90)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${stripTags(a.content).slice(0, 90)}</p>
+                                <details class="mt-1">
+                                    <summary class="text-[11px] text-blue-600 cursor-pointer select-none">预览全文${(a.media && a.media.length) ? `（${a.media.length} 个附件）` : ''}</summary>
+                                    <div class="text-xs text-slate-600 leading-relaxed mt-1 max-h-52 overflow-auto border border-slate-200 rounded-lg p-2 bg-white">
+                                        ${a.content || '<span class="text-slate-400">（无正文）</span>'}
+                                        ${(a.media || []).map(m => m.type === 'video'
+                                            ? `<video src="${m.url}" controls style="width:100%;border-radius:8px;margin-top:6px;"></video>`
+                                            : `<img src="${m.url}" style="width:100%;border-radius:8px;margin-top:6px;">`).join('')}
+                                    </div>
+                                </details>
                             </td>
                             <td class="py-4 px-4 text-xs text-slate-600">${a.author || '社团负责人'}</td>
                             <td class="py-4 px-4">

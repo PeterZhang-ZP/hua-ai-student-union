@@ -16,6 +16,14 @@
     .article-title { font-size:1.9rem; font-weight:800; color:#0F172A; margin:0 0 0.6rem; line-height:1.35; }
     .article-meta { font-size:0.85rem; color:#94A3B8; font-weight:600; margin-bottom:1.8rem; border-bottom:1px solid #F1F5F9; padding-bottom:1rem; }
     .article-body { font-size:1rem; color:#334155; line-height:1.9; white-space:pre-line; }
+    .article-media { display: flex; flex-direction: column; gap: 0.9rem; margin: 1.4rem 0 0.4rem; }
+    .article-media img { width: 100%; border-radius: 16px; display: block; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .article-media video { width: 100%; border-radius: 16px; display: block; background: #000; }
+    .article-body b, .article-body strong { font-weight: 700; }
+    .article-body mark { background: #FDE68A; padding: 0 0.15em; border-radius: 3px; }
+    .article-body p { margin: 0 0 0.9rem; }
+    .article-body ul { list-style: disc; padding-left: 1.4rem; margin: 0 0 0.9rem; }
+    .article-body ol { list-style: decimal; padding-left: 1.4rem; margin: 0 0 0.9rem; }
   </style>
 </head>
 <body>
@@ -48,6 +56,7 @@
       <a href="#" id="clubBadgeLink" class="article-badge">社团动态</a>
       <h1 class="article-title" id="artTitle">正在加载…</h1>
       <p class="article-meta" id="artMeta"></p>
+      <div id="artMedia" class="article-media"></div>
       <div class="article-body" id="artBody"></div>
     </div>
   </main>
@@ -74,8 +83,18 @@
         const a = await res.json();
 
         $('artTitle').textContent = a.title;
-        $('artBody').textContent = a.content;
-        $('artMeta').textContent = `${a.author || '社团负责人'} · ${a.date || ''}`;
+        // 正文在服务端已做白名单清洗，这里按 HTML 渲染（加粗 / 高亮 / 段落）
+        $('artBody').innerHTML = a.content || '';
+        $('artMeta').textContent = `${a.author || '社团负责人'} · ${a.date || ''}${a.eventDate ? ` · 活动时间 ${a.eventDate}${a.eventTime ? ' ' + a.eventTime : ''}` : ''}`;
+
+        const mediaBox = $('artMedia');
+        if (mediaBox) {
+          const media = Array.isArray(a.media) ? a.media : [];
+          mediaBox.innerHTML = media.map((m) => (m.type === 'video'
+            ? `<video src="${m.url}" controls playsinline preload="metadata"></video>`
+            : `<img src="${m.url}" alt="${(a.title || '').replace(/"/g, '')}">`
+          )).join('');
+        }
 
         let club = null;
         try {

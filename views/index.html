@@ -66,7 +66,17 @@
     .cal-pop-go { font-size: 0.78rem; color: #BF4800; font-weight: 800; }
     .cal-pop-more { font-size: 0.68rem; color: #A1A1A6; padding: 0.35rem 0.45rem 0.2rem; }
     .cal-agenda-title { margin: 1.1rem 0 0.5rem; font-size: 0.72rem; font-weight: 800; color: #86868B; letter-spacing: 0.08em; }
-    .cal-agenda { display: flex; flex-direction: column; gap: 0.5rem; }
+    .cal-agenda-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 1.1rem 0 0.5rem; }
+    .cal-agenda-head .cal-agenda-title { margin: 0; }
+    .cal-agenda-reset { font-size: 0.66rem; font-weight: 800; color: #6B111A; background: #FBF3F4; border: 1px solid #EFDADC; border-radius: 999px; padding: 0.18rem 0.55rem; cursor: pointer; letter-spacing: 0.02em; transition: all .18s; }
+    .cal-agenda-reset:hover { background: #6B111A; color: #fff; border-color: #6B111A; }
+    .cal-agenda { display: flex; flex-direction: column; gap: 0.5rem; max-height: 266px; overflow-y: auto; overscroll-behavior: contain; padding-right: 3px; scrollbar-width: thin; scrollbar-color: #D8D8DD transparent; }
+    .cal-agenda::-webkit-scrollbar { width: 5px; }
+    .cal-agenda::-webkit-scrollbar-thumb { background: #D8D8DD; border-radius: 99px; }
+    .cal-agenda::-webkit-scrollbar-thumb:hover { background: #BFBFC6; }
+    .cal-agenda::-webkit-scrollbar-track { background: transparent; }
+    .cal-agenda-item.is-past { opacity: 0.55; }
+    .cal-agenda-count { font-size: 0.66rem; font-weight: 700; color: #86868B; }
     .cal-agenda-item { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; padding: 0.55rem 0.7rem; border-radius: 12px; background: #FAFAFC; border: 1px solid #EFEFF2; transition: all 0.2s; }
     .cal-agenda-item:hover { background: #fff; border-color: #6B111A; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(107,17,26,0.08); }
     .cal-agenda-date { font-size: 0.68rem; font-weight: 800; color: #BF4800; letter-spacing: 0.02em; }
@@ -188,7 +198,10 @@
           <div id="calPop" class="cal-pop"></div>
         </div>
 
-        <div class="cal-agenda-title" id="calAgendaTitle">接下来 / UPCOMING</div>
+        <div class="cal-agenda-head">
+          <div class="cal-agenda-title" id="calAgendaTitle">全部活动 / ALL</div>
+          <button type="button" id="calAgendaReset" class="cal-agenda-reset" style="display:none;" onclick="window.__hpaCalendarReset && window.__hpaCalendarReset()">显示全部</button>
+        </div>
         <div id="calAgenda" class="cal-agenda">
           <p class="cal-empty">正在加载活动排期…</p>
         </div>

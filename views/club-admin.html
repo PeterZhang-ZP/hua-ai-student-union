@@ -23,6 +23,22 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
+    /* 富文本编辑器 */
+    .rte-btn { font-size: 0.78rem; color: #334155; padding: 0.25rem 0.55rem; border-radius: 0.5rem; line-height: 1.2; transition: background .15s; }
+    .rte-btn:hover { background: #E2E8F0; }
+    .rte-btn.active { background: #DBEAFE; color: #1D4ED8; }
+    .rte-body { min-height: 200px; max-height: 520px; overflow-y: auto; padding: 0.95rem 1rem; font-size: 0.9rem; line-height: 1.8; outline: none; background: #fff; color: #0F172A; }
+    .rte-body:empty:before { content: attr(data-placeholder); color: #94A3B8; }
+    .rte-body p { margin: 0 0 0.6rem; }
+    .rte-body ul { list-style: disc; padding-left: 1.4rem; margin: 0 0 0.6rem; }
+    .rte-body ol { list-style: decimal; padding-left: 1.4rem; margin: 0 0 0.6rem; }
+    .rte-body b, .rte-body strong { font-weight: 700; }
+    /* 媒体缩略图 */
+    .media-chip { position: relative; width: 104px; height: 76px; border-radius: 10px; overflow: hidden; border: 1px solid #E2E8F0; background: #0F172A; }
+    .media-chip img, .media-chip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-chip .rm { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(15,23,42,.72); color: #fff; font-size: 11px; line-height: 18px; text-align: center; cursor: pointer; }
+    .media-chip .tag { position: absolute; left: 3px; bottom: 3px; font-size: 10px; color: #fff; background: rgba(15,23,42,.6); border-radius: 4px; padding: 0 4px; }
+    .media-empty { font-size: 0.75rem; color: #94A3B8; }
   </style>
 </head>
 <body class="text-slate-800">
@@ -66,18 +82,53 @@
 
     <!-- 发布新动态 -->
     <div class="glass-panel rounded-3xl p-8 shadow-xl border border-slate-200/80">
-      <h2 class="text-lg font-bold text-slate-800 mb-1">✍️ 发布社团动态</h2>
-      <p class="text-xs text-slate-500 mb-5">提交后进入总管理员审核队列，审核通过才会出现在社团详情页。</p>
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 mb-1" id="editorTitle">✍️ 发布社团动态</h2>
+          <p class="text-xs text-slate-500">提交后进入总管理员审核队列，审核通过才会出现在社团详情页。支持加粗、高亮、配图与短视频。</p>
+        </div>
+        <button type="button" id="cancelEditBtn" onclick="resetEditor()" style="display:none;" class="text-xs text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition whitespace-nowrap">取消编辑</button>
+      </div>
+
       <form onsubmit="submitArticle(event)" class="space-y-3">
         <input id="artTitle" placeholder="标题，例如「本学期第一次例会纪要」" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
-        <input id="artAuthor" placeholder="署名（社长姓名 / 部门，可留空）" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
-        <div class="flex gap-3">
-          <input type="date" id="artEventDate" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" title="活动举办日期（选填，填了会出现在首页日历）">
-          <input id="artEventTime" placeholder="时间，如 16:30" class="w-32 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="artAuthor" placeholder="署名（社长姓名 / 部门，可留空）" class="sm:col-span-2 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+          <input type="date" id="artEventDate" title="活动举办日期（选填，填了会出现在首页日历）" class="px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+          <input id="artEventTime" placeholder="时间，如 16:30" class="px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
         </div>
-        <textarea id="artContent" rows="8" placeholder="正文：活动回顾、招新信息、比赛战报……" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500"></textarea>
-        <div class="flex justify-end">
-          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-blue-500/20">提交审核</button>
+
+        <!-- 富文本编辑器 -->
+        <div class="rounded-xl border border-slate-300 overflow-hidden focus-within:border-blue-500 transition bg-white">
+          <div class="flex items-center gap-1 px-2 py-1.5 bg-slate-50 border-b border-slate-200 flex-wrap">
+            <button type="button" class="rte-btn font-bold" onmousedown="event.preventDefault()" onclick="rteCmd('bold')" title="加粗（⌘/Ctrl + B）">B</button>
+            <button type="button" class="rte-btn italic" onmousedown="event.preventDefault()" onclick="rteCmd('italic')" title="斜体（⌘/Ctrl + I）">I</button>
+            <button type="button" class="rte-btn underline" onmousedown="event.preventDefault()" onclick="rteCmd('underline')" title="下划线（⌘/Ctrl + U）">U</button>
+            <span class="w-px h-4 bg-slate-300 mx-1"></span>
+            <button type="button" class="rte-btn" onmousedown="event.preventDefault()" onclick="rteHighlight()" title="给选中的文字加黄色高亮">🖍 高亮</button>
+            <button type="button" class="rte-btn" onmousedown="event.preventDefault()" onclick="rteCmd('insertUnorderedList')" title="项目符号列表">• 列表</button>
+            <button type="button" class="rte-btn text-slate-400" onmousedown="event.preventDefault()" onclick="rteCmd('removeFormat')" title="清掉选区的颜色与样式">清除格式</button>
+            <span class="ml-auto text-[11px] text-slate-400 pr-1" id="artCount">0 字</span>
+          </div>
+          <div id="artEditor" contenteditable="true" data-placeholder="正文：活动回顾、招新信息、比赛战报……（选中文字可以加粗或高亮）" class="rte-body"></div>
+        </div>
+
+        <!-- 图片 / 视频 -->
+        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-600">🖼 配图 / 短视频（选填，最多 4 个；单个视频建议 1 分钟内）</span>
+            <label class="cursor-pointer text-xs font-semibold text-blue-600 hover:underline">
+              + 添加文件
+              <input type="file" id="artMedia" accept="image/*,video/*" multiple class="hidden" onchange="uploadMedia(this)">
+            </label>
+          </div>
+          <div id="mediaList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <p class="text-[11px] text-slate-400 leading-relaxed">排版建议：先写一段导语，再用「高亮」标出时间地点等关键信息。</p>
+          <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-blue-500/20 whitespace-nowrap">提交审核</button>
         </div>
       </form>
       <p id="submitTip" class="text-xs mt-2 text-right"></p>
@@ -104,6 +155,9 @@
 
   <script>
     let currentClubId = null;
+    let mediaItems = [];      // [{url, type}]
+    let editingId = null;     // 正在编辑的文章 id
+    let myArticlesCache = [];
 
     const statusMeta = {
       pending:  { text: '待审核', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
@@ -170,6 +224,7 @@
         const res = await fetch('/api/club/articles');
         if (res.status === 401) { showLogin(); return; }
         const list = await res.json();
+        myArticlesCache = list;
         if (!list.length) {
           box.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">还没有发布过动态，写一篇试试。</p>';
           return;
@@ -180,14 +235,24 @@
           const actions = a.status === 'approved'
             ? `<a href="/club-article.html?id=${a.id}" class="text-xs text-blue-600 hover:underline">查看前台</a>`
             : `<button onclick="editArticle('${a.id}')" class="text-xs text-blue-600 hover:underline">编辑重提</button>`;
+          const thumb = (a.media && a.media.length)
+            ? `<div class="w-14 h-14 rounded-lg overflow-hidden bg-slate-900 shrink-0">
+                 ${a.media[0].type === 'video'
+                   ? `<video src="${a.media[0].url}" muted></video>`
+                   : `<img src="${a.media[0].url}" alt="">`}
+               </div>`
+            : '';
           return `
             <div class="border border-slate-200 rounded-2xl p-4 hover:shadow-sm transition">
               <div class="flex justify-between items-start gap-3">
-                <div class="min-w-0">
+                <div class="min-w-0 flex gap-3">
+                  ${thumb}
+                  <div class="min-w-0">
                   <p class="font-bold text-slate-800 truncate">${escapeHtml(a.title)}</p>
-                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.author || '')} · ${a.date || ''}</p>
-                  <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(a.content).slice(0, 80)}…</p>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.author || '')} · ${a.date || ''}${(a.media && a.media.length) ? ` · 📎 ${a.media.length}` : ''}</p>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(stripTags(a.content)).slice(0, 80)}…</p>
                   ${feedback}
+                  </div>
                 </div>
                 <div class="text-right whitespace-nowrap space-y-2">
                   <span class="text-xs px-2.5 py-1 rounded-lg font-semibold border ${meta.cls}">${meta.text}</span>
@@ -204,54 +269,164 @@
       }
     }
 
+    // ---------- 富文本 ----------
+    function rteEl() { return document.getElementById('artEditor'); }
+
+    function rteCmd(cmd, val) {
+      const el = rteEl();
+      el.focus();
+      try { document.execCommand('styleWithCSS', false, cmd === 'hiliteColor'); } catch (e) { /* ignore */ }
+      document.execCommand(cmd, false, val || null);
+      updateCount();
+    }
+
+    function rteHighlight() { rteCmd('hiliteColor', '#FDE68A'); }
+
+    function updateCount() {
+      const el = rteEl();
+      const text = (el.innerText || '').replace(/\s/g, '');
+      const counter = document.getElementById('artCount');
+      if (counter) counter.textContent = `${text.length} 字`;
+    }
+
+    // ---------- 媒体 ----------
+    function renderMedia() {
+      const box = document.getElementById('mediaList');
+      if (!box) return;
+      if (!mediaItems.length) {
+        box.innerHTML = '<span class="media-empty">还没有添加文件。可以放活动海报、现场照片或一小段视频。</span>';
+        return;
+      }
+      box.innerHTML = mediaItems.map((m, i) => `
+        <div class="media-chip">
+          ${m.type === 'video'
+            ? `<video src="${m.url}" muted playsinline></video>`
+            : `<img src="${m.url}" alt="">`}
+          <span class="tag">${m.type === 'video' ? '视频' : '图片'}</span>
+          <span class="rm" title="移除" onclick="removeMedia(${i})">✕</span>
+        </div>`).join('');
+    }
+
+    function removeMedia(i) {
+      mediaItems.splice(i, 1);
+      renderMedia();
+    }
+
+    async function uploadMedia(input) {
+      const files = Array.from(input.files || []);
+      input.value = '';
+      if (!files.length) return;
+      const room = 4 - mediaItems.length;
+      if (room <= 0) { alert('最多添加 4 个文件'); return; }
+      const chosen = files.slice(0, room);
+
+      const tip = document.getElementById('submitTip');
+      const box = document.getElementById('mediaList');
+      const holder = document.createElement('span');
+      holder.className = 'media-empty';
+      holder.textContent = `正在上传 ${chosen.length} 个文件…`;
+      box.appendChild(holder);
+
+      const fd = new FormData();
+      chosen.forEach((f) => fd.append('media', f));
+      try {
+        const res = await fetch('/api/club/upload', { method: 'POST', body: fd });
+        if (res.status === 401) { showLogin(); return; }
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.message || '上传失败');
+          renderMedia();
+          return;
+        }
+        data.files.forEach((f) => mediaItems.push({ url: f.url, type: f.type }));
+        renderMedia();
+        if (tip) { tip.textContent = '文件已添加，别忘了提交审核'; tip.style.color = '#2563eb'; }
+      } catch (err) {
+        alert('上传出错，请重试（视频较大时请稍等）');
+        renderMedia();
+      }
+    }
+
+    // ---------- 编辑状态 ----------
+    function resetEditor() {
+      editingId = null;
+      mediaItems = [];
+      document.getElementById('artTitle').value = '';
+      document.getElementById('artAuthor').value = '';
+      document.getElementById('artEventDate').value = '';
+      document.getElementById('artEventTime').value = '';
+      rteEl().innerHTML = '';
+      renderMedia();
+      updateCount();
+      document.getElementById('editorTitle').textContent = '✍️ 发布社团动态';
+      document.getElementById('submitBtn').textContent = '提交审核';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      const tip = document.getElementById('submitTip');
+      tip.textContent = '';
+    }
+
+    function editArticle(id) {
+      const a = myArticlesCache.find((x) => String(x.id) === String(id));
+      if (!a) return;
+      editingId = a.id;
+      document.getElementById('artTitle').value = a.title || '';
+      document.getElementById('artAuthor').value = a.author || '';
+      document.getElementById('artEventDate').value = a.eventDate || '';
+      document.getElementById('artEventTime').value = a.eventTime || '';
+      rteEl().innerHTML = a.content || '';
+      mediaItems = (a.media || []).map((m) => ({ url: m.url, type: m.type }));
+      renderMedia();
+      updateCount();
+      document.getElementById('editorTitle').textContent = '✏️ 编辑并重新提交';
+      document.getElementById('submitBtn').textContent = '更新并重新提交';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      document.getElementById('editorTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     async function submitArticle(e) {
       e.preventDefault();
       const title = document.getElementById('artTitle').value.trim();
-      const content = document.getElementById('artContent').value.trim();
+      const el = rteEl();
+      const content = (el.innerHTML || '').trim();
+      const plain = (el.innerText || '').replace(/\s/g, '');
       const author = document.getElementById('artAuthor').value.trim();
       const eventDate = document.getElementById('artEventDate').value;
       const eventTime = document.getElementById('artEventTime').value.trim();
       const tip = document.getElementById('submitTip');
-      if (!title || !content) { tip.textContent = '标题和正文都不能为空'; tip.style.color = '#e11d48'; return; }
 
+      if (!title) { tip.textContent = '标题不能为空'; tip.style.color = '#e11d48'; return; }
+      if (!plain) { tip.textContent = '正文不能为空'; tip.style.color = '#e11d48'; return; }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      const payload = { title, content, author, eventDate, eventTime, media: mediaItems };
       try {
-        const res = await fetch('/api/club/articles', {
-          method: 'POST',
+        const res = await fetch(editingId ? `/api/club/articles/${editingId}` : '/api/club/articles', {
+          method: editingId ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, content, author, eventDate, eventTime })
+          body: JSON.stringify(payload)
         });
         if (res.status === 401) { showLogin(); return; }
         const data = await res.json();
-        if (!res.ok || !data.success) { tip.textContent = data.message || '提交失败'; tip.style.color = '#e11d48'; return; }
-        document.getElementById('artTitle').value = '';
-        document.getElementById('artContent').value = '';
-        document.getElementById('artAuthor').value = '';
-        document.getElementById('artEventDate').value = '';
-        document.getElementById('artEventTime').value = '';
-        tip.textContent = '已提交，等待总管理员审核';
+        if (!res.ok || !data.success) {
+          tip.textContent = data.message || '提交失败';
+          tip.style.color = '#e11d48';
+          return;
+        }
+        const wasEditing = !!editingId;
+        resetEditor();
+        tip.textContent = wasEditing ? '已更新，重新进入审核队列' : '已提交，等待总管理员审核';
         tip.style.color = '#059669';
         await loadMyArticles();
       } catch (err) {
         tip.textContent = '网络错误，请重试';
         tip.style.color = '#e11d48';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
       }
-    }
-
-    async function editArticle(id) {
-      const title = prompt('新的标题（留空则不改）：');
-      if (title === null) return;
-      const content = prompt('新的正文（留空则不改）：');
-      if (content === null) return;
-      try {
-        const res = await fetch(`/api/club/articles/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, content })
-        });
-        const data = await res.json();
-        if (!res.ok) { alert(data.message || '修改失败'); return; }
-        await loadMyArticles();
-      } catch (err) { alert('网络错误'); }
     }
 
     async function deleteArticle(id) {
@@ -289,9 +464,32 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function stripTags(s) {
+      const d = document.createElement('div');
+      d.innerHTML = String(s || '');
+      return d.textContent || '';
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadClubOptions();
       checkAuth();
+      renderMedia();
+      const el = rteEl();
+      if (el) {
+        el.addEventListener('input', updateCount);
+        // 粘贴时只保留纯文本，避免把外部网页的杂乱样式带进来
+        el.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+          document.execCommand('insertText', false, text);
+        });
+        el.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && ['b', 'i', 'u'].includes(e.key.toLowerCase())) {
+            e.preventDefault();
+            rteCmd(e.key.toLowerCase() === 'b' ? 'bold' : e.key.toLowerCase() === 'i' ? 'italic' : 'underline');
+          }
+        });
+      }
     });
   </script>
   <script src="/js/spotlight.js" defer></script>
