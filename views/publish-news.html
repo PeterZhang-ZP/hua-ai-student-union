@@ -174,7 +174,10 @@
       if (evDate) formData.append('eventDate', evDate);
       if (evTime) formData.append('eventTime', evTime);
       
-      const imageFile = document.getElementById('image').files[0];
+      let imageFile = document.getElementById('image').files[0];
+      if (imageFile && window.HPAImage) {
+        imageFile = await window.HPAImage.compress(imageFile);
+      }
       if (imageFile) {
         formData.append('image', imageFile);
       }
@@ -203,6 +206,7 @@
 
     document.addEventListener('DOMContentLoaded', checkPublishAuth);
   </script>
+  <script src="/js/upload-compress.js"></script>
 <script>
   // 环境提示：本机测试站与线上正式站数据不互通，避免发帖后到另一个地址的后台找不到
   (function () {

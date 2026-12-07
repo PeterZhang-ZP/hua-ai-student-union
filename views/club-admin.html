@@ -318,14 +318,19 @@
       if (!files.length) return;
       const room = 4 - mediaItems.length;
       if (room <= 0) { alert('最多添加 4 个文件'); return; }
-      const chosen = files.slice(0, room);
+      const picked = files.slice(0, room);
 
       const tip = document.getElementById('submitTip');
       const box = document.getElementById('mediaList');
       const holder = document.createElement('span');
       holder.className = 'media-empty';
-      holder.textContent = `正在上传 ${chosen.length} 个文件…`;
+      holder.textContent = `正在处理 ${picked.length} 个文件…`;
       box.appendChild(holder);
+
+      // 图片先压到长边 1600px 的 webp，通常能小 70% 以上
+      const chosen = window.HPAImage
+        ? await Promise.all(picked.map((f) => window.HPAImage.compress(f)))
+        : picked;
 
       const fd = new FormData();
       chosen.forEach((f) => fd.append('media', f));
@@ -492,6 +497,7 @@
       }
     });
   </script>
+  <script src="/js/upload-compress.js"></script>
   <script src="/js/spotlight.js" defer></script>
 </body>
 </html>

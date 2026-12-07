@@ -260,9 +260,12 @@ const storage = multer.diskStorage({
   }
 });
 
+const IMAGE_LIMIT = 2 * 1024 * 1024;          // 单张图片 2MB
+const VIDEO_LIMIT = 20 * 1024 * 1024;         // 单个视频 20MB
+
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: IMAGE_LIMIT },
   fileFilter: (req, file, cb) => {
     if (!/^image\//.test(file.mimetype)) {
       return cb(new Error('只允许上传图片文件'));
@@ -274,7 +277,7 @@ const upload = multer({
 // 社团动态：允许图片与短视频
 const clubUpload = multer({
   storage,
-  limits: { fileSize: 80 * 1024 * 1024 },
+  limits: { fileSize: VIDEO_LIMIT },
   fileFilter: (req, file, cb) => {
     if (!/^(image|video)\//.test(file.mimetype)) {
       return cb(new Error('只允许上传图片或视频文件'));
@@ -749,9 +752,17 @@ app.delete('/api/clubs/:id', requireAuth('super'), (req, res) => {
 app.post('/api/club/upload', requireAuth('club'), (req, res) => {
   clubUpload.array('media', 4)(req, res, (err) => {
     if (err) {
-      return res.status(400).json({ success: false, message: err.message || '上传失败' });
+      const msg = err.code === 'LIMIT_FILE_SIZE' ? '视频不能超过 20MB，图片不能超过 2MB' : (err.message || '上传失败');
+      return res.status(400).json({ success: false, message: msg });
     }
-    const files = (req.files || []).map((f) => ({
+    const all = req.files || [];
+    // 图片单独卡 2MB：超了立刻删盘，不留在服务器上
+    const tooBig = all.filter((f) => /^image\//.test(f.mimetype) && f.size > IMAGE_LIMIT);
+    if (tooBig.length) {
+      all.forEach((f) => { try { fs.unlinkSync(f.path); } catch (e) { /* ignore */ } });
+      return res.status(400).json({ success: false, message: `图片不能超过 2MB（${tooBig[0].originalname} 太大了），请压缩后再上传` });
+    }
+    const files = all.map((f) => ({
       url: `/uploads/${f.filename}`,
       type: /^video\//.test(f.mimetype) ? 'video' : 'image',
       name: f.originalname
@@ -935,6 +946,75 @@ Object.keys(PAGE_ALIASES).forEach((alias) => {
 
 
 // 首页数据卡：公开统计（不含任何个人信息）
+// 上传目录体积（递归统计，用于容量监控）
+function uploadsUsage() {
+  let bytes = 0;
+  let files = 0;
+  const walk = (dir) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    entries.forEach((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      try { bytes += fs.statSync(full).size; files += 1; } catch (e) { /* ignore */ }
+    });
+  };
+  walk(uploadDir);
+  return { bytes, files };
+}
+
+const UPLOAD_SOFT_LIMIT = 2 * 1024 * 1024 * 1024; // 2GB 告警线
+const TRASH_DIR = path.join(uploadDir, '_trash');
+const TRASH_KEEP_DAYS = 30;
+
+// 回收站：只清理 30 天前放进去的文件，已发布内容永远不会进这里
+function purgeUploadTrash() {
+  const now = Date.now();
+  let removed = 0;
+  const walk = (dir) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    if (!entries.length) { try { fs.rmdirSync(dir); } catch (e) { /* ignore */ } return; }
+    entries.forEach((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      try {
+        const stat = fs.statSync(full);
+        if (now - stat.mtimeMs > TRASH_KEEP_DAYS * 24 * 3600 * 1000) {
+          fs.unlinkSync(full);
+          removed += 1;
+        }
+      } catch (e) { /* ignore */ }
+    });
+  };
+  walk(TRASH_DIR);
+  if (removed) console.log(`[存储] 已清理回收站中 ${removed} 个超过 ${TRASH_KEEP_DAYS} 天的文件`);
+}
+
+setTimeout(purgeUploadTrash, 30 * 1000);
+setInterval(purgeUploadTrash, 24 * 3600 * 1000);
+
+async function checkUploadsCapacity() {
+  const { bytes, files } = uploadsUsage();
+  const mb = (bytes / 1024 / 1024).toFixed(1);
+  if (bytes <= UPLOAD_SOFT_LIMIT) return;
+  const text = `[存储告警] 社团/新闻附件已占用 ${mb} MB（${files} 个文件），超过 2GB 阈值。建议检查视频附件或接入对象存储。`;
+  console.warn(text);
+  const hook = process.env.FEISHU_WEBHOOK;
+  if (hook && typeof fetch === 'function') {
+    try {
+      await fetch(hook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg_type: 'text', content: { text: `${text}\nhttp://162.14.120.191:8090/peter-admin.html` } })
+      });
+    } catch (e) { /* 告警失败不影响主服务 */ }
+  }
+}
+
+setTimeout(checkUploadsCapacity, 60 * 1000);
+setInterval(checkUploadsCapacity, 6 * 60 * 60 * 1000);
+
 app.get('/api/stats', (req, res) => {
   const clubs = readJSONFile('clubs.json');
   const news = readJSONFile('news.json');
@@ -948,7 +1028,11 @@ app.get('/api/stats', (req, res) => {
     clubArticles: articles.length,
     proposals: proposals.length,
     answered,
-    answeredRate: proposals.length ? Math.round((answered / proposals.length) * 100) : null
+    answeredRate: proposals.length ? Math.round((answered / proposals.length) * 100) : null,
+    uploads: (() => {
+      const u = uploadsUsage();
+      return { mb: +(u.bytes / 1024 / 1024).toFixed(1), files: u.files, limitMb: 2048 };
+    })()
   });
 });
 
