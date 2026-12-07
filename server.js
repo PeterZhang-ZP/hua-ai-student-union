@@ -967,27 +967,43 @@ const UPLOAD_SOFT_LIMIT = 2 * 1024 * 1024 * 1024; // 2GB 告警线
 const TRASH_DIR = path.join(uploadDir, '_trash');
 const TRASH_KEEP_DAYS = 30;
 
-// 回收站：只清理 30 天前放进去的文件，已发布内容永远不会进这里
+// 回收站结构：_trash/YYYY-MM-DD/文件 —— 按「放进回收站的日期」计算保留期，
+// 不用文件自身 mtime（移动不会改变旧文件的修改时间，否则会被立刻误删）
 function purgeUploadTrash() {
   const now = Date.now();
   let removed = 0;
-  const walk = (dir) => {
+  const dropDir = (dir) => {
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
-    if (!entries.length) { try { fs.rmdirSync(dir); } catch (e) { /* ignore */ } return; }
     entries.forEach((entry) => {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) return walk(full);
-      try {
-        const stat = fs.statSync(full);
-        if (now - stat.mtimeMs > TRASH_KEEP_DAYS * 24 * 3600 * 1000) {
-          fs.unlinkSync(full);
-          removed += 1;
-        }
-      } catch (e) { /* ignore */ }
+      if (entry.isDirectory()) return dropDir(full);
+      try { fs.unlinkSync(full); removed += 1; } catch (e) { /* ignore */ }
     });
   };
-  walk(TRASH_DIR);
+
+  let entries = [];
+  try { entries = fs.readdirSync(TRASH_DIR, { withFileTypes: true }); } catch (e) { return; }
+
+  entries.forEach((entry) => {
+    const full = path.join(TRASH_DIR, entry.name);
+    if (entry.isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(entry.name)) {
+      const stamp = new Date(`${entry.name}T00:00:00`).getTime();
+      if (Number.isFinite(stamp) && now - stamp > TRASH_KEEP_DAYS * 24 * 3600 * 1000) {
+        dropDir(full);
+        try { fs.rmdirSync(full); } catch (e) { /* ignore */ }
+      }
+      return;
+    }
+    if (entry.isFile()) {
+      // 零散的旧文件：按最后修改时间兜底
+      try {
+        const stat = fs.statSync(full);
+        if (now - stat.mtimeMs > TRASH_KEEP_DAYS * 24 * 3600 * 1000) { fs.unlinkSync(full); removed += 1; }
+      } catch (e) { /* ignore */ }
+    }
+  });
+
   if (removed) console.log(`[存储] 已清理回收站中 ${removed} 个超过 ${TRASH_KEEP_DAYS} 天的文件`);
 }
 
